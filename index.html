@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PCD - Analisis Karhutla & Konsistensi Spasial Pulang Pisau (2001–2024)</title>
+  <title>PCD - Analisis Karhutla & Konsistensi Spasial Pulang Pisau (2000–2024)</title>
   
   <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -27,7 +27,7 @@
         <div class="header-badge">TUGAS BESAR PENGOLAHAN CITRA DIGITAL</div>
         <h1>Analisis Frekuensi Karhutla & Konsistensi Spasial</h1>
         <div class="header-meta">
-          <p class="study-area">Kabupaten Pulang Pisau, Kalimantan Tengah (2001–2024)</p>
+          <p class="study-area">Kabupaten Pulang Pisau, Kalimantan Tengah (Periode 2000–2024)</p>
           <p class="authors">
             <strong>Tim:</strong> Roufiel Hadi (241524028) & Amalia Khoerina (241524003)<br>
             <span>D4 Teknik Informatika — Politeknik Negeri Bandung (POLBAN)</span>
@@ -52,10 +52,20 @@
         <div class="control-group">
           <label for="layerSelect">Pilih Lapisan Citra Satelit:</label>
           <select id="layerSelect">
-            <option value="agreement" selected>1. Peta Kesepakatan Spasial (Spatial Agreement 4-Kelas)</option>
-            <option value="landsat">2. Frekuensi Terbakar Landsat 2001–2024 (30m → 250m)</option>
-            <option value="modis">3. Frekuensi Terbakar MODIS 2001–2024 (500m → 250m)</option>
-            <option value="deforest">4. Kronologi Deforestasi Hansen GFC (2001–2023)</option>
+            <optgroup label="Produk Agregasi Temporal (2000–2024)">
+              <option value="agreement" selected>1. Peta Kesepakatan Spasial (Agreement 4-Kelas)</option>
+              <option value="landsat">2. Frekuensi Terbakar Landsat (Bebas Air JRC)</option>
+              <option value="modis">3. Frekuensi Terbakar MODIS (500m → 250m)</option>
+              <option value="deforest">4. Kronologi Deforestasi Hansen GFC (2001–2023)</option>
+            </optgroup>
+            <optgroup label="Tahapan Inferensi PCD (Tahun Sampel 2015)">
+              <option value="falsecolor">5. Landsat 2015 False Color (SWIR2 / NIR / Green)</option>
+              <option value="truecolor">6. Landsat 2015 True Color (Red / Green / Blue)</option>
+              <option value="burned2015">7. Deteksi Biner Landsat 2015 (Krisis El Niño)</option>
+            </optgroup>
+            <optgroup label="Masker Segmentasi Lingkungan">
+              <option value="water">8. Masker Badan Air JRC (Laut & Sungai Kahayan)</option>
+            </optgroup>
           </select>
         </div>
 
@@ -80,33 +90,33 @@
         <div class="kpi-grid">
           <div class="kpi-item">
             <span class="kpi-label">Luas Terbakar Landsat</span>
-            <span class="kpi-num text-red">992.325 ha</span>
-            <span class="kpi-sub">158.772 piksel (F ≥ 1)</span>
+            <span class="kpi-num text-red">187.900 ha</span>
+            <span class="kpi-sub">30.064 piksel (F ≥ 1)</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">Luas Terbakar MODIS</span>
-            <span class="kpi-num text-orange">849.456 ha</span>
-            <span class="kpi-sub">135.913 piksel (F ≥ 1)</span>
+            <span class="kpi-num text-orange">838.468 ha</span>
+            <span class="kpi-sub">134.155 piksel (F ≥ 1)</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">Keduanya Sepakat (Irisan)</span>
-            <span class="kpi-num text-green">367.706 ha</span>
-            <span class="kpi-sub">58.833 piksel (Agreement)</span>
+            <span class="kpi-num text-green">135.518 ha</span>
+            <span class="kpi-sub">21.683 piksel (Agreement)</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">IoU (Jaccard Index)</span>
-            <span class="kpi-num text-blue">24,94%</span>
-            <span class="kpi-sub">Skor: 0,2494 (Kumulatif 24 thn)</span>
+            <span class="kpi-num text-blue">15,21%</span>
+            <span class="kpi-sub">Skor: 0,1521 (2000–2024)</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">Dice Similarity Coeff</span>
-            <span class="kpi-num text-cyan">39,93%</span>
-            <span class="kpi-sub">Skor: 0,3993 (F1-Spasial)</span>
+            <span class="kpi-num text-cyan">26,41%</span>
+            <span class="kpi-sub">Skor: 0,2641 (F1-Spasial)</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-label">Deforestasi driven by Fire</span>
-            <span class="kpi-num text-magenta">38,15%</span>
-            <span class="kpi-sub">541.262 ha di zona F ≥ 2</span>
+            <span class="kpi-num text-magenta">32,61%</span>
+            <span class="kpi-sub">462.206 ha di zona F ≥ 2</span>
           </div>
         </div>
       </section>
@@ -150,14 +160,14 @@
         </div>
       </div>
 
-      <!-- PIXEL INSPECTOR (KLIK TITIK PETA) -->
+      <!-- PIXEL INSPECTOR (KLIK TITIK PETA DENGAN DATA RASTER RIIL) -->
       <div class="pixel-inspector-card" id="inspectorCard">
         <div class="inspector-header">
-          <span class="inspector-title">INSPEKTOR PIKSEL CITRA SATELIT (250m)</span>
+          <div class="inspector-badge">INSPEKTOR PIKSEL CITRA SATELIT (250m)</div>
           <button class="inspector-close" onclick="closeInspector()">&times;</button>
         </div>
         <div class="inspector-body" id="inspectorBody">
-          <p class="placeholder-text">Klik sembarang lokasi di Kabupaten Pulang Pisau untuk membaca koordinat lintang-bujur dan nilai empiris piksel.</p>
+          <p class="placeholder-text">Klik sembarang lokasi di Kabupaten Pulang Pisau untuk membaca koordinat presisi dan nilai spektral raster.</p>
         </div>
       </div>
 
@@ -172,4 +182,3 @@
   <script src="assets/js/app.js"></script>
 </body>
 </html>
-

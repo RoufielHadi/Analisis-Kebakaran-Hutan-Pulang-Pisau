@@ -407,14 +407,14 @@ input[type="range"] {
   position: absolute;
   top: 18px;
   right: 18px;
-  background-color: rgba(15, 23, 38, 0.94);
-  backdrop-filter: blur(8px);
+  background-color: rgba(15, 23, 38, 0.95);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border-ui);
-  border-radius: 7px;
-  padding: 12px 14px;
+  border-radius: 8px;
+  padding: 14px 16px;
   z-index: 1000;
-  width: 320px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  width: 340px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
 }
 
 .inspector-header {
@@ -422,13 +422,13 @@ input[type="range"] {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid var(--border-ui);
-  padding-bottom: 6px;
-  margin-bottom: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.inspector-title {
+.inspector-badge {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--c-cyan);
   letter-spacing: 0.5px;
@@ -438,7 +438,7 @@ input[type="range"] {
   background: none;
   border: none;
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: 18px;
   cursor: pointer;
   line-height: 1;
 }
@@ -449,7 +449,7 @@ input[type="range"] {
 .inspector-body {
   font-size: 11.5px;
   color: var(--text-muted);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 .inspector-body strong {
   color: #fff;
@@ -464,11 +464,41 @@ input[type="range"] {
 .inspect-metric-row {
   display: flex;
   justify-content: space-between;
-  padding: 3px 0;
+  align-items: center;
+  padding: 4px 0;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
 }
 .inspect-metric-row:last-child {
   border-bottom: none;
+}
+
+.badge-tag {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+}
+.badge-water {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(14, 165, 233, 0.4);
+}
+.badge-land {
+  background-color: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+.badge-burn {
+  background-color: rgba(239, 68, 68, 0.25);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+.badge-safe {
+  background-color: rgba(100, 116, 139, 0.2);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.3);
 }
 
 /* STATUS BAR */

@@ -42,9 +42,20 @@ def get_base_dir():
 
 
 def load_dataset(dataset_dir):
+    # Pilihan berkas dengan prioritas periode 2000-2024
+    candidate_landsat = ["Frekuensi_Terbakar_Landsat_2000_2024.tif", "Frekuensi_Terbakar_Landsat_2001_2024.tif"]
+    candidate_modis = ["Frekuensi_Terbakar_MODIS_2000_2024.tif", "Frekuensi_Terbakar_MODIS_2001_2024.tif"]
+
+    def resolve_file(candidates):
+        for c in candidates:
+            p = os.path.join(dataset_dir, c)
+            if os.path.exists(p):
+                return c
+        return candidates[0]
+
     files = {
-        "landsat": "Frekuensi_Terbakar_Landsat_2001_2024.tif",
-        "modis": "Frekuensi_Terbakar_MODIS_2001_2024.tif",
+        "landsat": resolve_file(candidate_landsat),
+        "modis": resolve_file(candidate_modis),
         "agreement": "Spatial_Agreement_Landsat_MODIS_Pulang_Pisau.tif",
         "deforest": "Kronologi_Deforestasi_Hansen_Pulang_Pisau.tif",
     }
