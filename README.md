@@ -93,7 +93,7 @@ Untuk menjembatani perbedaan resolusi nominal Landsat (30 m) dan MODIS (500 m), 
 ├── README.md                 # Dokumentasi utama proyek dan identitas tim
 ├── ARCHITECTURE.md           # Arsitektur sistem dan alur pemrosesan data raster
 ├── DETECTION_PIPELINE.md     # Rincian transformasi citra mentah Landsat dan MODIS ke hasil deteksi
-├── METRICS.md                # Perumusan matematis PCD dan formulasi metrik
+├── METRICS.md                # Perumusan matematis PCD, formulasi metrik, dan perbandingan visual
 ├── .gitignore                # Pengecualian berkas biner besar (.tif, .hdf, .nc)
 ├── analisis_raster.py        # Skrip Python untuk evaluasi raster dan visualisasi
 ├── index.html                # Antarmuka Web GIS interaktif (GitHub Pages)
@@ -105,6 +105,10 @@ Untuk menjembatani perbedaan resolusi nominal Landsat (30 m) dan MODIS (500 m), 
 │   ├── peta_komparasi_4panel.png
 │   ├── distribusi_frekuensi_terbakar.png
 │   ├── tren_deforestasi_tahunan.png
+│   ├── pipeline_landsat_tahap_demi_tahap.png
+│   ├── pipeline_modis_dan_ablasi.png
+│   ├── perbandingan_metrik_landsat_modis.png
+│   ├── zoom_resolusi_landsat_vs_modis.png
 │   └── ringkasan_metrik_pcd.csv
 ├── assets/                   # Aset visual pendukung Web GIS
 │   ├── css/style.css
@@ -117,17 +121,17 @@ Untuk menjembatani perbedaan resolusi nominal Landsat (30 m) dan MODIS (500 m), 
 
 ---
 
-## Ringkasan Hasil Analisis Data Empiris (2001–2024)
+## Ringkasan Hasil Analisis Data Empiris (2000–2024)
 
 | Parameter Analisis | Nilai Kuantitatif | Keterangan / Implikasi Ilmiah |
 | :--- | :---: | :--- |
-| **Total Piksel Landsat Terbakar ($F \ge 1$)** | 158.772 piksel ($992.325,0\text{ ha}$) | Deteksi resolusi detail 30 m teragregasi 250 m |
-| **Total Piksel MODIS Terbakar ($F \ge 1$)** | 135.913 piksel ($849.456,2\text{ ha}$) | Deteksi resolusi 500 m ter-resample 250 m |
-| **Irisan Kesepakatan (*Mutual Agreement*)** | **58.833 piksel ($367.706,2\text{ ha}$)** | Kedua sensor secara konsisten mendeteksi kebakaran |
-| **Metrik IoU (Jaccard Index)** | **0,2494 (24,94%)** | Tingkat kesesuaian spasial kumulatif 24 tahun |
-| **Dice Similarity Coefficient** | **0,3993 (39,93%)** | Ukuran kesamaan spasial antarsensor |
-| **Total Deforestasi Hansen GFC (2001–2023)** | 226.995 piksel ($1.418.718,8\text{ ha}$) | Total kehilangan tutupan kanopi pohon |
-| **Deforestasi di Zona Karhutla Berulang ($F \ge 2$)** | **86.602 piksel ($541.262,5\text{ ha}$)** | **38,15% deforestasi dipicu oleh kebakaran berulang** |
+| **Total Piksel Landsat Terbakar ($F \ge 1$)** | 30.064 piksel ($187.900,0\text{ ha}$) | Deteksi resolusi 30 m teragregasi 250 m (bebas badan air JRC/MNDWI) |
+| **Total Piksel MODIS Terbakar ($F \ge 1$)** | 134.155 piksel ($838.468,8\text{ ha}$) | Deteksi resolusi 500 m ter-resample 250 m (bebas badan air JRC) |
+| **Irisan Kesepakatan (*Mutual Agreement*)** | **21.683 piksel ($135.518,8\text{ ha}$)** | Kedua sensor secara konsisten mendeteksi kebakaran |
+| **Metrik IoU (Jaccard Index)** | **0,1521 (15,21%)** | Tingkat kesesuaian spasial kumulatif 25 tahun (`2000–2024`) |
+| **Dice Similarity Coefficient** | **0,2641 (26,41%)** | Ukuran kesamaan spasial antarsensor |
+| **Total Deforestasi Hansen GFC (2001–2023)** | 226.788 piksel ($1.417.425,0\text{ ha}$) | Total kehilangan tutupan kanopi pohon |
+| **Deforestasi di Zona Karhutla Berulang ($F \ge 2$)** | **73.953 piksel ($462.206,2\text{ ha}$)** | **32,61% deforestasi dipicu oleh kebakaran berulang** |
 
 ---
 

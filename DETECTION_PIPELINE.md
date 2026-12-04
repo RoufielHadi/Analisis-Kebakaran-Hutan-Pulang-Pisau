@@ -161,6 +161,9 @@ Piksel yang tidak memenuhi aturan atau bernilai kosong (*masked* akibat awan) di
 ### Tahap 6: Harmonisasi ke Grid Terpadu 250 m
 Masker biner resolusi 30 m diproyeksikan ke `targetProjection = ee.Projection('EPSG:3857').atScale(250)` dan diekspor dalam CRS `EPSG:4326` menjadi `Landsat_2015_Tahap4_Biner_Terbakar.tif` (`uint8`, `870 x 536` piksel, `0 = 464.204 px`, `1 = 2.116 px`).
 
+![Visualisasi Tahap Demi Tahap Transformasi Satu Citra Landsat 2015](output/pipeline_landsat_tahap_demi_tahap.png)
+*Gambar 1: Rangkaian visual transformasi satu citra Landsat tahun sampel 2015 dari komposit warna alami (A), warna semu penonjol arang (B), indeks spektral NBR (C) dan MNDWI (D), masker badan air JRC (E), hingga hasil akhir deteksi biner terbakar (F).*
+
 ---
 
 ## 4. Pipeline Transformasi Satu Citra MODIS (Raw `MCD64A1` ke Biner Terbakar)
@@ -203,6 +206,9 @@ Karena sel asli MODIS berukuran $500 \times 500\text{ m}$, piksel terbakar di de
 
 ### Tahap 5: Reproyeksi ke Grid Terpadu 250 m
 Masker biner MODIS dikonversi ke `uint8` (`toByte()`), direproyeksi ke `targetProjection` (`250 m`), dan diekspor menjadi grid `870 x 536` piksel yang sejajar penuh secara spasial dengan hasil Landsat.
+
+![Transformasi Citra MODIS MCD64A1 dan Uji Ablasi Filter Air 2015](output/pipeline_modis_dan_ablasi.png)
+*Gambar 2: Alur transformasi MODIS 2015 dari produk mentah DOY BurnDate (A) menuju deteksi biner bebas air (B), peta kesepakatan spasial tahun sampel 2015 (C), serta bukti kuantitatif penyaringan false positive air bertahap pada Landsat (D).*
 
 ---
 
