@@ -92,6 +92,7 @@ Untuk menjembatani perbedaan resolusi nominal Landsat (30 m) dan MODIS (500 m), 
 .
 ├── README.md                 # Dokumentasi utama proyek dan identitas tim
 ├── ARCHITECTURE.md           # Arsitektur sistem dan alur pemrosesan data raster
+├── DETECTION_PIPELINE.md     # Rincian transformasi citra mentah Landsat dan MODIS ke hasil deteksi
 ├── METRICS.md                # Perumusan matematis PCD dan formulasi metrik
 ├── .gitignore                # Pengecualian berkas biner besar (.tif, .hdf, .nc)
 ├── analisis_raster.py        # Skrip Python untuk evaluasi raster dan visualisasi
