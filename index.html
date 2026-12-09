@@ -12,19 +12,22 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Google Fonts: Source Serif 4 (judul) & Source Sans 3 (isi, tanpa monospace) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
   
+  <!-- Stylesheet dasar diikuti tema laporan akademik -->
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/akademik.css">
 </head>
 <body>
   <div class="layout-container">
-    <!-- SIDEBAR KONTROL & ANALITIK -->
+    <!-- Kolom laporan kiri: identitas kajian, kontrol lapisan, tabel metrik, dan grafik temporal -->
     <aside class="sidebar">
+      <!-- Kepala laporan: judul penelitian, wilayah studi, penulis, dan tautan repositori -->
       <header class="sidebar-header">
-        <div class="header-badge">TUGAS BESAR PENGOLAHAN CITRA DIGITAL</div>
+        <div class="header-badge">Tugas Besar Pengolahan Citra Digital</div>
         <h1>Analisis Frekuensi Karhutla & Konsistensi Spasial</h1>
         <div class="header-meta">
           <p class="study-area">Kabupaten Pulang Pisau, Kalimantan Tengah (Periode 2000–2024)</p>
@@ -45,9 +48,9 @@
         </div>
       </header>
 
-      <!-- KONTROL LAYER GIS -->
+      <!-- Bagian 1: kontrol pemilihan lapisan raster, transparansi, dan batas administrasi -->
       <section class="panel-section">
-        <h2 class="section-title">KONTROL LAPISAN RASTER GEOTIFF (250m)</h2>
+        <h2 class="section-title">1. Kontrol Lapisan Raster GeoTIFF (250 m)</h2>
         
         <div class="control-group">
           <label for="layerSelect">Pilih Lapisan Citra Satelit:</label>
@@ -84,47 +87,57 @@
         </div>
       </section>
 
-      <!-- RINGKASAN METRIK EMPIRIS RIIL -->
+      <!-- Bagian 2: ringkasan metrik evaluasi konsistensi spasial dalam bentuk tabel satu warna -->
       <section class="panel-section">
-        <h2 class="section-title">HASIL METRIK EVALUASI KONSISTENSI</h2>
-        <div class="kpi-grid">
-          <div class="kpi-item">
-            <span class="kpi-label">Luas Terbakar Landsat</span>
-            <span class="kpi-num text-red">187.900 ha</span>
-            <span class="kpi-sub">30.064 piksel (F ≥ 1)</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Luas Terbakar MODIS</span>
-            <span class="kpi-num text-orange">838.468 ha</span>
-            <span class="kpi-sub">134.155 piksel (F ≥ 1)</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Keduanya Sepakat (Irisan)</span>
-            <span class="kpi-num text-green">135.518 ha</span>
-            <span class="kpi-sub">21.683 piksel (Agreement)</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">IoU (Jaccard Index)</span>
-            <span class="kpi-num text-blue">15,21%</span>
-            <span class="kpi-sub">Skor: 0,1521 (2000–2024)</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Dice Similarity Coeff</span>
-            <span class="kpi-num text-cyan">26,41%</span>
-            <span class="kpi-sub">Skor: 0,2641 (F1-Spasial)</span>
-          </div>
-          <div class="kpi-item">
-            <span class="kpi-label">Deforestasi driven by Fire</span>
-            <span class="kpi-num text-magenta">32,61%</span>
-            <span class="kpi-sub">462.206 ha di zona F ≥ 2</span>
-          </div>
-        </div>
+        <h2 class="section-title">2. Hasil Metrik Evaluasi Konsistensi</h2>
+        <!-- TODO: Angka pada tabel di bawah ini masih berasal dari run lama; perbarui setelah sinkronisasi hasil run terbaru tanpa mengubah struktur tabel. -->
+        <table class="metrics-table" aria-label="Tabel hasil metrik evaluasi konsistensi spasial">
+          <thead>
+            <tr>
+              <th>Metrik / Parameter</th>
+              <th class="num-col">Nilai</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Luas Terbakar Landsat</td>
+              <td class="num-col">187.900 ha</td>
+              <td class="note-col">30.064 piksel (F ≥ 1)</td>
+            </tr>
+            <tr>
+              <td>Luas Terbakar MODIS</td>
+              <td class="num-col">838.468 ha</td>
+              <td class="note-col">134.155 piksel (F ≥ 1)</td>
+            </tr>
+            <tr>
+              <td>Keduanya Sepakat (Irisan)</td>
+              <td class="num-col">135.518 ha</td>
+              <td class="note-col">21.683 piksel (Agreement)</td>
+            </tr>
+            <tr>
+              <td>IoU (Jaccard Index)</td>
+              <td class="num-col">15,21%</td>
+              <td class="note-col">0,1521 (2000–2024)</td>
+            </tr>
+            <tr>
+              <td>Dice Similarity Coeff</td>
+              <td class="num-col">26,41%</td>
+              <td class="note-col">0,2641 (F1-Spasial)</td>
+            </tr>
+            <tr>
+              <td>Kehilangan tutupan pohon di zona F &gt;= 2</td>
+              <td class="num-col">32,61%</td>
+              <td class="note-col">462.206 ha di zona F ≥ 2</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
-      <!-- EXPLORER TAHUNAN & GRAFIK TEMPORAL -->
+      <!-- Bagian 3: penjelajah tahun penting dan grafik deret waktu tahunan -->
       <section class="panel-section">
         <div class="section-header-flex">
-          <h2 class="section-title">DINAMIKA TAHUNAN (2001–2024)</h2>
+          <h2 class="section-title">3. Dinamika Tahunan (2001–2024)</h2>
           <span class="badge-year" id="currentYearBadge">2015</span>
         </div>
 
@@ -146,11 +159,11 @@
       </section>
     </aside>
 
-    <!-- AREA PETA UTAMA -->
+    <!-- Area peta interaktif utama: viewport Leaflet, legenda, inspektor piksel, dan bilah koordinat -->
     <main class="map-wrapper">
       <div id="map"></div>
 
-      <!-- LEGENDA RESMI SPASIAL DI ATAS PETA -->
+      <!-- Legenda lapisan spasial aktif pada peta -->
       <div class="map-legend-card" id="legendContainer">
         <div class="legend-header">
           <span id="legendTitle">Peta Kesepakatan Spasial (Spatial Agreement)</span>
@@ -160,18 +173,18 @@
         </div>
       </div>
 
-      <!-- PIXEL INSPECTOR (KLIK TITIK PETA DENGAN DATA RASTER RIIL) -->
+      <!-- Panel inspektor piksel untuk membaca nilai matriks raster 250 m pada titik klik -->
       <div class="pixel-inspector-card" id="inspectorCard">
         <div class="inspector-header">
-          <div class="inspector-badge">INSPEKTOR PIKSEL CITRA SATELIT (250m)</div>
-          <button class="inspector-close" onclick="closeInspector()">&times;</button>
+          <div class="inspector-badge">Inspektor Piksel Citra Satelit (250 m)</div>
+          <button class="inspector-close" onclick="closeInspector()" aria-label="Tutup inspektor piksel">&times;</button>
         </div>
         <div class="inspector-body" id="inspectorBody">
           <p class="placeholder-text">Klik sembarang lokasi di Kabupaten Pulang Pisau untuk membaca koordinat presisi dan nilai spektral raster.</p>
         </div>
       </div>
 
-      <!-- STATUS BAR BAWAH -->
+      <!-- Bilah status koordinat kursor dan informasi sistem koordinat peta -->
       <div class="map-status-bar">
         <span>CRS: WGS84 (EPSG:4326) | Grid Resolusi: 250m × 250m (6.25 ha/sel)</span>
         <span id="mouseCoords">Lat: -2.7500, Lon: 114.1500</span>

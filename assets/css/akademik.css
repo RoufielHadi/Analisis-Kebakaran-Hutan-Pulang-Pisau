@@ -1,0 +1,610 @@
+/* ==========================================================================
+   TEMA LAPORAN AKADEMIK — OVERRIDE DARI STYLE.CSS
+   Mengubah tampilan dashboard gelap bergaya template UI menjadi tata letak
+   laporan ilmiah berlatar krem (#f6f4ef), satu warna aksen (#8c3b2a),
+   tipografi serif–sans tanpa monospace, dan tanpa kartu membulat.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABEL PALET TERANG & TIPOGRAFI AKADEMIK
+   Menimpa variabel CSS pada :root dari style.css.
+   -------------------------------------------------------------------------- */
+:root {
+  --bg-app: #f6f4ef;
+  --bg-sidebar: #f6f4ef;
+  --bg-panel: #fbfaf7;
+  --bg-panel-hover: #ede9df;
+  --border-ui: #d3ccc0;
+  --border-strong: #9e9587;
+  --border-focus: #8c3b2a;
+
+  --text-main: #1f1d1a;
+  --text-muted: #524d45;
+  --text-dim: #6b655c;
+
+  /* Satu warna aksen tunggal untuk penekanan dan elemen interaktif */
+  --accent: #8c3b2a;
+  --accent-soft: #f3e8e4;
+  --accent-border: #c99c92;
+
+  /* Netralisasi seluruh warna neon lama ke palet monokrom/aksen */
+  --c-red: #8c3b2a;
+  --c-orange: #8c3b2a;
+  --c-yellow: #524d45;
+  --c-green: #1f1d1a;
+  --c-blue: #8c3b2a;
+  --c-cyan: #8c3b2a;
+  --c-magenta: #8c3b2a;
+
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Meniadakan monospace di seluruh dokumen; seluruh angka memakai sans tabular */
+  --font-mono: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   2. DASAR DOKUMEN & KONTAINER UTAMA
+   -------------------------------------------------------------------------- */
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   3. SIDEBAR ALA KOLOM LAPORAN AKADEMIK (TANPA KARTU MENGAMBANG)
+   Mengganti tumpukan kartu gelap membulat dengan alur dokumen bernafas yang
+   dipisahkan garis horizontal tipis (booktabs style).
+   -------------------------------------------------------------------------- */
+.sidebar {
+  width: 470px;
+  min-width: 470px;
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-strong);
+  padding: 24px 26px 28px 26px;
+  gap: 0;
+  scrollbar-color: var(--border-ui) var(--bg-app);
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--border-ui);
+  border-radius: 0;
+}
+
+/* Kepala laporan (masthead) dengan garis aksen atas ala terbitan ilmiah */
+.sidebar-header {
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 14px 0 16px 0;
+  margin-bottom: 18px;
+}
+
+.header-badge {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.sidebar-header h1 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.header-meta {
+  margin-top: 6px;
+}
+
+.study-area {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.authors {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.authors strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.authors span {
+  color: var(--text-dim);
+}
+
+/* Tautan repositori bergaya tautan teks/tombol datar tanpa sudut membulat */
+.repo-links {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-link {
+  border-radius: 0;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-link:hover,
+.btn-colab:hover {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   4. BAGIAN PANEL LAPORAN (TANPA KARTU MEMBULAT)
+   Setiap bagian dipisahkan garis pemisah tipis seperti subbab laporan.
+   -------------------------------------------------------------------------- */
+.panel-section {
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-ui);
+  border-radius: 0;
+  padding: 0 0 18px 0;
+  margin-bottom: 18px;
+}
+
+.panel-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 4px;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-main);
+  margin-bottom: 11px;
+}
+
+.section-header-flex {
+  margin-bottom: 10px;
+  align-items: baseline;
+}
+
+.badge-year {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 0;
+  padding: 1px 8px;
+}
+
+/* --------------------------------------------------------------------------
+   5. KONTROL FORMULIR (PILIHAN LAPISAN, SLIDER, CHECKBOX)
+   -------------------------------------------------------------------------- */
+.control-group {
+  margin-bottom: 12px;
+}
+
+.control-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+select {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 7px 10px;
+}
+
+select:focus {
+  border-color: var(--accent);
+}
+
+.mono-badge {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  height: 4px;
+  accent-color: var(--accent);
+  background: var(--border-ui);
+  border-radius: 0;
+}
+
+.checkbox-group label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.checkbox-group input {
+  accent-color: var(--accent);
+  border-radius: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. TABEL METRIK SATU WARNA (PENGGANTI KARTU ANGKA .kpi-grid)
+   Menggunakan aturan garis horizontal khas tabel publikasi ilmiah (booktabs).
+   -------------------------------------------------------------------------- */
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: var(--text-main);
+  background-color: transparent;
+}
+
+.metrics-table thead th {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-top: 1.5px solid var(--text-main);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 6px 6px 6px 0;
+}
+
+.metrics-table tbody td {
+  padding: 7px 6px 7px 0;
+  border-bottom: 1px solid var(--border-ui);
+  vertical-align: top;
+  line-height: 1.35;
+}
+
+.metrics-table tbody tr:last-child td {
+  border-bottom: 1.5px solid var(--text-main);
+}
+
+.metrics-table th.num-col,
+.metrics-table td.num-col {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 10px;
+}
+
+.metrics-table td.num-col {
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-table td.note-col {
+  color: var(--text-dim);
+  font-size: 12px;
+  padding-right: 0;
+}
+
+.table-footnote {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   7. PEMILIH TAHUN & KONTAINER GRAFIK
+   Tab tahun dibuat rata dan bersambung tanpa sudut membulat.
+   -------------------------------------------------------------------------- */
+.year-quick-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-strong);
+}
+
+.year-btn {
+  flex: 1;
+  background-color: var(--bg-panel);
+  border: none;
+  border-right: 1px solid var(--border-ui);
+  border-radius: 0;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 4px;
+}
+
+.year-btn:last-child {
+  border-right: none;
+}
+
+.year-btn:hover {
+  background-color: var(--bg-panel-hover);
+  color: var(--text-main);
+}
+
+.year-btn.active {
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.chart-box {
+  height: 155px;
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-ui);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   8. AREA PETA & ELEMEN KARTOGRAFI (LEGENDA, INSPEKTOR, STATUS, PANAH UTARA)
+   -------------------------------------------------------------------------- */
+.map-wrapper {
+  border-left: 1px solid var(--border-ui);
+}
+
+#map {
+  background-color: #eae6dc;
+}
+
+/* Menyesuaikan kontrol bawaan Leaflet agar rata, terang, dan tidak tertindih status bar */
+.leaflet-bottom {
+  bottom: 26px;
+}
+
+.leaflet-bar,
+.leaflet-control-layers {
+  border-radius: 0 !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: none !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-bar a {
+  border-radius: 0 !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  border-bottom-color: var(--border-ui) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.leaflet-control-scale-line {
+  background-color: rgba(251, 250, 247, 0.92) !important;
+  border-color: var(--text-main) !important;
+  color: var(--text-main) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600;
+  border-radius: 0 !important;
+}
+
+/* Kontrol panah utara kustom di peta */
+.map-north-arrow {
+  background-color: rgba(251, 250, 247, 0.95);
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  user-select: none;
+}
+
+.map-north-arrow .north-label {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+/* Kartu legenda peta bergaya kotak marginalia peta cetak */
+.map-legend-card {
+  bottom: 38px;
+  right: 16px;
+  background-color: var(--bg-panel);
+  backdrop-filter: none;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: 0;
+  padding: 10px 14px;
+  box-shadow: none;
+}
+
+.legend-header {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-ui);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+.legend-row {
+  font-size: 12px;
+  color: var(--text-main);
+  margin-bottom: 5px;
+}
+
+.legend-chip {
+  border-radius: 0;
+  border: 1px solid rgba(31, 29, 26, 0.35);
+}
+
+/* Kotak inspektor piksel di sudut kanan atas peta */
+.pixel-inspector-card {
+  top: 16px;
+  right: 16px;
+  background-color: var(--bg-panel);
+  backdrop-filter: none;
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: 0;
+  padding: 12px 15px;
+  width: 350px;
+  box-shadow: none;
+}
+
+.inspector-header {
+  border-bottom: 1px solid var(--border-ui);
+  padding-bottom: 7px;
+  margin-bottom: 9px;
+}
+
+.inspector-badge {
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: 0;
+}
+
+.inspector-close {
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.inspector-close:hover {
+  color: var(--accent);
+}
+
+.inspector-body {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.inspector-body strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.placeholder-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.inspect-metric-row {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-ui);
+  gap: 8px;
+}
+
+.inspector-note {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+
+.inspector-highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.inspector-warn {
+  color: var(--accent);
+  margin-top: 7px;
+  font-size: 12px;
+}
+
+/* Lencana klasifikasi di dalam inspektor: datar, tajam, tanpa warna neon */
+.badge-tag {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 0;
+}
+
+.badge-water,
+.badge-land,
+.badge-safe {
+  background-color: var(--bg-panel-hover);
+  color: var(--text-main);
+  border: 1px solid var(--border-ui);
+}
+
+.badge-burn {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+}
+
+/* Status bar koordinat di bagian bawah peta */
+.map-status-bar {
+  height: 26px;
+  background-color: var(--bg-app);
+  border-top: 1px solid var(--border-strong);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding: 0 14px;
+}
+
+/* --------------------------------------------------------------------------
+   9. PENYESUAIAN RESPONSIF UNTUK LAYAR LEBIH SEMPIT
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  body,
+  .layout-container {
+    height: auto;
+    overflow: auto;
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .map-wrapper {
+    width: 100%;
+    height: 70vh;
+    border-left: none;
+  }
+}

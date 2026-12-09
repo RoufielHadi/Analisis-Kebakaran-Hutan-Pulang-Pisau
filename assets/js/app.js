@@ -44,6 +44,36 @@ L.control.layers({
 }, null, { position: 'topleft' }).addTo(map);
 
 // ==============================================================================
+// 1B. ELEMEN KARTOGRAFIS AKADEMIK: SKALA PETA & PANAH UTARA
+// ==============================================================================
+// Menambahkan skala grafis metrik di pojok kiri bawah (di atas bilah status)
+L.control.scale({
+  position: 'bottomleft',
+  metric: true,
+  imperial: false,
+  maxWidth: 160
+}).addTo(map);
+
+// Kontrol kustom panah utara di pojok kiri atas agar tidak bertumpuk dengan inspektor piksel
+const NorthArrowControl = L.Control.extend({
+  options: { position: 'topleft' },
+  onAdd: function () {
+    const container = L.DomUtil.create('div', 'map-north-arrow leaflet-control');
+    container.setAttribute('aria-label', 'Arah Utara Peta');
+    container.title = 'Arah Utara';
+    container.innerHTML = `
+      <span class="north-label">U</span>
+      <svg width="18" height="24" viewBox="0 0 18 24" aria-hidden="true">
+        <polygon points="9,1 16,22 9,17" fill="#8c3b2a" stroke="#1f1d1a" stroke-width="1" />
+        <polygon points="9,1 2,22 9,17" fill="#fbfaf7" stroke="#1f1d1a" stroke-width="1" />
+      </svg>
+    `;
+    return container;
+  }
+});
+map.addControl(new NorthArrowControl());
+
+// ==============================================================================
 // 2. BATAS GEOSPASIAL PRESI RASTER & SUMBER OVERLAY CITRA (250m)
 // ==============================================================================
 // Koordinat Bounding Box presisi berdasarkan header GeoTIFF
@@ -70,6 +100,7 @@ let currentOverlayKey = 'agreement';
 let activeOverlay = null;
 let currentOpacity = 0.85;
 
+// Mengganti lapisan raster overlay aktif di atas peta dan memperbarui legendanya
 function setRasterOverlay(key) {
   if (activeOverlay) {
     map.removeLayer(activeOverlay);
@@ -136,17 +167,19 @@ document.getElementById('boundaryToggle').addEventListener('change', (e) => {
 // ==============================================================================
 // 5. UPDATE LEGENDA PETA INTERAKTIF
 // ==============================================================================
+// Menyusun daftar simbol warna dan keterangan sesuai lapisan raster yang dipilih
 function updateLegend(key) {
   const title = document.getElementById('legendTitle');
   const body = document.getElementById('legendContent');
 
   if (key === 'agreement') {
     title.innerText = 'Peta Kesepakatan Spasial (Multi-Sensor)';
+    // TODO: Angka 135.518 ha di bawah ini masih berasal dari run lama; perbarui setelah sinkronisasi data terbaru.
     body.innerHTML = `
       <div class="legend-row"><div class="legend-chip" style="background:#d73027"></div> Keduanya Sepakat Terbakar (135.518 ha)</div>
       <div class="legend-row"><div class="legend-chip" style="background:#fee08b"></div> Hanya Landsat Terbakar (Landsat 30m)</div>
       <div class="legend-row"><div class="legend-chip" style="background:#fdae61"></div> Hanya MODIS Terbakar (MODIS 500m)</div>
-      <div class="legend-row"><div class="legend-chip" style="background:#252525"></div> Keduanya Tidak Terbakar (Alami)</div>
+      <div class="legend-row"><div class="legend-chip" style="background:#252525"></div> Keduanya Tidak Terbakar</div>
     `;
   } else if (key === 'landsat' || key === 'modis') {
     const isLandsat = key === 'landsat';
@@ -222,6 +255,7 @@ imgEnv.onload = () => {
   envLoaded = true;
 };
 
+// Mengelompokkan nilai frekuensi tahunan (jumlah tahun terbakar) ke kelas deskriptif
 function classifyFreqLabel(freq) {
   if (freq === 0) return 'Tidak Terbakar';
   if (freq === 1) return 'Insidental (1 thn)';
@@ -271,13 +305,13 @@ map.on('click', (e) => {
           <div class="inspect-metric-row"><span>Klasifikasi Fisiografis:</span> <span class="badge-tag badge-water">Badan Perairan (Laut / Sungai)</span></div>
           <div class="inspect-metric-row"><span>Status Spektral:</span> <strong>Tereliminasi oleh Masker Air JRC</strong></div>
           <div class="inspect-metric-row"><span>Riwayat Terbakar:</span> <span class="badge-tag badge-safe">0 Tahun (Validasi Air Bersih)</span></div>
-          <p style="color:#38bdf8; font-size:10.5px; margin-top:6px; line-height:1.4;">Piksel ini berada di perairan (Laut Jawa / muara / Sungai Kahayan) dan berhasil dieksklusi dari deteksi api secara akurat.</p>
+          <p class="inspector-note">Piksel ini berada di perairan (Laut Jawa / muara / Sungai Kahayan) dan berhasil dieksklusi dari deteksi api secara akurat.</p>
         `;
         return;
       }
 
       // Format teks kesepakatan
-      let agrText = 'Keduanya Tidak Terbakar (Alami)';
+      let agrText = 'Keduanya Tidak Terbakar';
       let agrClass = 'badge-safe';
       if (agr === 3) {
         agrText = 'Keduanya Sepakat Terbakar (Mutual Agreement)';
@@ -304,18 +338,19 @@ map.on('click', (e) => {
         <div class="inspect-metric-row"><span>Frekuensi MODIS:</span> <strong>${fm} Tahun</strong> <span class="badge-tag ${fm > 0 ? 'badge-burn' : 'badge-safe'}">${classifyFreqLabel(fm)}</span></div>
         <div class="inspect-metric-row"><span>Kesepakatan Spasial:</span> <span class="badge-tag ${agrClass}">${agrText}</span></div>
         <div class="inspect-metric-row"><span>Deforestasi Hansen:</span> <strong>${deforText}</strong></div>
-        <div class="inspect-metric-row"><span>Krisis El Niño 2015:</span> <strong>${b2015 === 1 ? '<span style="color:#ef4444; font-weight:700;">Terbakar (Validasi 2015)</span>' : 'Tidak Terbakar'}</strong></div>
+        <div class="inspect-metric-row"><span>Krisis El Niño 2015:</span> <strong>${b2015 === 1 ? '<span class="inspector-highlight">Terbakar (Validasi 2015)</span>' : 'Tidak Terbakar'}</strong></div>
       `;
     }
   } else {
     card.style.display = 'block';
     body.innerHTML = `
       <div class="inspect-metric-row"><span>Koordinat Titik:</span> <strong>${lat.toFixed(4)}°, ${lng.toFixed(4)}°</strong></div>
-      <p style="color:#f59e0b; margin-top:6px; font-size:11px;">Titik ini berada di luar batas grid analisis raster Kabupaten Pulang Pisau.</p>
+      <p class="inspector-warn">Titik ini berada di luar batas grid analisis raster Kabupaten Pulang Pisau.</p>
     `;
   }
 });
 
+// Menutup panel inspektor piksel saat tombol tutup ditekan
 function closeInspector() {
   document.getElementById('inspectorCard').style.display = 'none';
 }
@@ -341,6 +376,7 @@ fetch('data/time_series.json')
   })
   .catch(err => console.warn('Gagal memuat time_series.json:', err));
 
+// Membangun dua grafik deret waktu Chart.js dengan palet terang untuk latar krem
 function initCharts(timeline) {
   const years = timeline.map(d => d.year);
   const landsatHa = timeline.map(d => d.landsat_burned_ha / 1000.0);
@@ -348,7 +384,12 @@ function initCharts(timeline) {
   const iouVals = timeline.map(d => d.iou);
   const diceVals = timeline.map(d => d.dice);
 
-  // Chart 1: Kurva Luas Terbakar Tahunan
+  const fontSans = "'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  const textDark = '#1f1d1a';
+  const tickColor = '#524d45';
+  const gridColor = '#e2ddd2';
+
+  // Chart 1: Kurva Luas Terbakar Tahunan (aksen #8c3b2a untuk Landsat, abu hangat #a89f91 untuk MODIS)
   const ctxBurned = document.getElementById('burnedAreaChart').getContext('2d');
   burnedChart = new Chart(ctxBurned, {
     type: 'bar',
@@ -358,14 +399,14 @@ function initCharts(timeline) {
         {
           label: 'Landsat (Ribu ha)',
           data: landsatHa,
-          backgroundColor: '#ef4444',
-          borderRadius: 2
+          backgroundColor: '#8c3b2a',
+          borderRadius: 0
         },
         {
           label: 'MODIS (Ribu ha)',
           data: modisHa,
-          backgroundColor: '#f97316',
-          borderRadius: 2
+          backgroundColor: '#a89f91',
+          borderRadius: 0
         }
       ]
     },
@@ -373,7 +414,13 @@ function initCharts(timeline) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: '#94a3b8', font: { size: 9, family: 'Inter' } } },
+        legend: {
+          labels: {
+            color: textDark,
+            boxWidth: 10,
+            font: { size: 10.5, family: fontSans, weight: '600' }
+          }
+        },
         tooltip: {
           callbacks: {
             label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)} ribu ha`
@@ -381,13 +428,21 @@ function initCharts(timeline) {
         }
       },
       scales: {
-        x: { ticks: { color: '#64748b', font: { size: 8.5 } }, grid: { display: false } },
-        y: { ticks: { color: '#64748b', font: { size: 8.5 } }, grid: { color: '#1e2c47' } }
+        x: {
+          ticks: { color: tickColor, font: { size: 9.5, family: fontSans } },
+          grid: { display: false },
+          border: { color: '#cbc4b5' }
+        },
+        y: {
+          ticks: { color: tickColor, font: { size: 9.5, family: fontSans } },
+          grid: { color: gridColor },
+          border: { color: '#cbc4b5' }
+        }
       }
     }
   });
 
-  // Chart 2: Kurva Skor Konsistensi Spasial (IoU & Dice)
+  // Chart 2: Kurva Konsistensi Spasial Tahunan (IoU & Dice pada latar terang)
   const ctxCons = document.getElementById('consistencyChart').getContext('2d');
   consistencyChart = new Chart(ctxCons, {
     type: 'line',
@@ -397,19 +452,21 @@ function initCharts(timeline) {
         {
           label: 'IoU (Jaccard)',
           data: iouVals,
-          borderColor: '#3b82f6',
+          borderColor: '#8c3b2a',
+          backgroundColor: '#8c3b2a',
           borderWidth: 1.8,
           pointRadius: 2,
-          tension: 0.25
+          tension: 0.2
         },
         {
           label: 'Dice Coeff',
           data: diceVals,
-          borderColor: '#06b6d4',
-          borderWidth: 1.8,
-          borderDash: [3, 3],
+          borderColor: '#524d45',
+          backgroundColor: '#524d45',
+          borderWidth: 1.6,
+          borderDash: [4, 3],
           pointRadius: 2,
-          tension: 0.25
+          tension: 0.2
         }
       ]
     },
@@ -417,17 +474,36 @@ function initCharts(timeline) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: '#94a3b8', font: { size: 9, family: 'Inter' } } }
+        legend: {
+          labels: {
+            color: textDark,
+            boxWidth: 12,
+            font: { size: 10.5, family: fontSans, weight: '600' }
+          }
+        }
       },
       scales: {
-        x: { ticks: { color: '#64748b', font: { size: 8.5 } }, grid: { display: false } },
-        y: { min: 0.2, max: 1.0, ticks: { color: '#64748b', font: { size: 8.5 } }, grid: { color: '#1e2c47' } }
+        x: {
+          ticks: { color: tickColor, font: { size: 9.5, family: fontSans } },
+          grid: { display: false },
+          border: { color: '#cbc4b5' }
+        },
+        y: {
+          min: 0.2,
+          max: 1.0,
+          ticks: { color: tickColor, font: { size: 9.5, family: fontSans } },
+          grid: { color: gridColor },
+          border: { color: '#cbc4b5' }
+        }
       }
     }
   });
+
+  // Menyorot tahun default (2015) pada grafik batang saat pertama kali dimuat
+  setYear(2015);
 }
 
-// Quick Year Explorer
+// Menyorot tahun terpilih pada tombol navigasi cepat dan grafik luas terbakar
 function setYear(yr) {
   document.getElementById('currentYearBadge').innerText = yr;
   document.querySelectorAll('.year-btn').forEach(btn => {
@@ -437,7 +513,8 @@ function setYear(yr) {
   if (burnedChart && timelineData.length > 0) {
     const idx = yr - 2001;
     if (idx >= 0 && idx < timelineData.length) {
-      const colorsLandsat = timelineData.map((d, i) => i === idx ? '#ffffff' : '#ef4444');
+      // Gunakan tinta gelap (#1f1d1a) untuk tahun aktif agar kontras di latar terang
+      const colorsLandsat = timelineData.map((d, i) => i === idx ? '#1f1d1a' : '#8c3b2a');
       burnedChart.data.datasets[0].backgroundColor = colorsLandsat;
       burnedChart.update();
     }
