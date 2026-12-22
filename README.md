@@ -35,8 +35,11 @@ python siapkan_gee.py
 ```
 
 1. Buka [Earth Engine Code Editor](https://code.earthengine.google.com/) dengan proyek yang memiliki akses. Tempel isi data/gee/Pulang_Pisau_GEE.js. Batas sudah tertanam. Periksa garis batas, lokasi dan luas sebelum memulai tugas.
-2. Jalankan 12 tugas Drive ke folder PP_v2. Simpan GeoTIFF ke data/gee/ tanpa mengganti nama. Setiap grid (native dan 250) memiliki blok awal 2001, 2005, 2009, 2013, 2017, 2021. Masing-masing memuat 44 band. Periksa blok pertama sebelum menjalankan sisanya.
-3. Jalankan `python analisis_raster.py` atau buka [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb) dari checkout ini dan gunakan kernel yang sama. Audit Sentinel-2 dan Hansen berjalan sebelum ekspor lengkap. Setiap grid diproses setelah keenam berkasnya ada. Raster dengan grid atau skema band keliru ditolak. Jalankan ulang setelah unduhan selesai. Hasil masuk ke output/v2/native dan output/v2/250.
+2. Untuk melanjutkan arsip lama, pertahankan sepuluh file PP_{native,250}_{2001,2005,2009,2013,2017}.tif di `data/gee`. Skrip v4 membuat dua tugas Landsat 2021–2024. Tunggu juga pemeriksaan MODIS di Console sebelum menjalankan tugas. Salin hasil Drive PP_v4 ke folder yang sama dengan nama asli.
+   - `PP_MODIS_native_2001_2024.tif` memuat 48 band M dan full pada grid MODIS.
+   - `PP_LS_native_2021.tif` dan `PP_LS_250_2021.tif` masing-masing memuat 36 band. Jika dua file 2021 versi 44 band sudah tersedia, atur DO_LANDSAT=false. Jika hanya satu tersedia, jalankan tugas Landsat yang masih kurang. Versi PP_LS diutamakan.
+   - Untuk reproduksi dari nol, isi LANDSAT_BLOCKS dengan [2001,2005,2009,2013,2017,2021]. Jika Console melaporkan band tanpa data, periksa ketersediaan bulan dan QA. Jangan mengisi nilai hilang dengan nol.
+3. Jalankan `python analisis_raster.py` atau gunakan Run All pada [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb). Audit Sentinel-2 dan Hansen tetap bisa berjalan sebelum ekspor lengkap. Untuk penggabungan saja jalankan `python gabung_gee.py`. Hasil gabungan 44 band per empat tahun dan merge_audit.csv disimpan di `data/gee/merged`. Kolom common menghitung piksel valid bersama sebelum masker pusat sel. Analisis lengkap per grid membutuhkan enam blok dan disimpan di output/v2/native dan output/v2/250. Jalankan ulang setelah menambahkan berkas.
 4. Untuk pemeriksaan eksploratif arsip lokal saja, `python referensi.py --archive` memerlukan dua berkas Dataset/{Landsat,MODIS}_Tahap4_Stack_Biner_2001_2024.tif. Tahap ini opsional.
 
 ### Data pembanding 2019

@@ -10,10 +10,11 @@ from rasterio.features import geometry_mask
 from rasterio.warp import reproject, transform_geom, Resampling
 from shapely.geometry import shape, box
 
-from referensi import ROOT, OUT, RAW, HANSEN, compare_sample, inspect, reference_points, audit_sites, match_sites
+from gabung_gee import FIELDS, FOLDER, SPHERE, prepare_grids
+from referensi import (HANSEN, OUT, RAW, ROOT, audit_sites, compare_sample, inspect,
+                       match_sites, reference_points)
 
 YEARS = range(2001, 2025)
-FIELDS = 'land coverage obs L N10 N14 S06 S10 delta M full'.split()
 GEOM = json.loads((ROOT / 'data/pulang_pisau.geojson').read_text())['geometry']
 GEOD = Geod(ellps='WGS84')
 
@@ -37,7 +38,7 @@ def read_grid(folder, grid):
                 size = abs(src.transform.determinant) / 1e4
                 if grid == '250' and (src.crs.to_epsg() != 6933 or abs(size-6.25) > .001):
                     raise ValueError('Grid EPSG:6933 250 m diperlukan')
-                if grid == 'native' and ('sinu' not in src.crs.to_wkt().lower() or not 21 < size < 22):
+                if grid == 'native' and (src.crs != SPHERE or not 21 < size < 22):
                     raise ValueError('Grid asli MODIS diperlukan')
                 if abs(mask.sum()*size/965090 - 1) > .03:
                     raise ValueError('Periksa cakupan terhadap BPS 2022')
@@ -53,6 +54,10 @@ def read_grid(folder, grid):
                         or (field in ('M', 'full') and not np.isin(values, [0,1]).all())):
                     raise ValueError(name)
                 stacks[field].append(data)
+    for i, year in enumerate(YEARS):
+        valid = np.isfinite(stacks['M'][i]) & np.isfinite(stacks['L'][i])
+        if not valid.any() or not np.isfinite(stacks['full'][i]).any():
+            raise ValueError(f'Periksa MODIS dan cakupan bersama {grid} {year}')
     return {k: np.stack(v) for k, v in stacks.items()}, mask, signature, size
 
 
@@ -150,19 +155,15 @@ def summarize_loss(zone=None, signature=None, dest=OUT, events=None):
     return frame
 
 
-def available_grids(folder=ROOT/'data/gee'):
-    ready = []
-    for grid in ('native', '250'):
-        files = [Path(folder)/f'PP_{grid}_{start}.tif' for start in range(2001, 2025, 4)]
-        missing = [p.name for p in files if not p.is_file()]
-        if missing:
-            print(f'{grid} menunggu {len(missing)} file GEE', ', '.join(missing))
-        else:
-            ready.append(grid)
-    return ready
+def available_grids(folder=FOLDER):
+    return prepare_grids(folder)
 
 
-def analyze(grid, folder=ROOT/'data/gee', sites=None, output=OUT):
+def analyze(grid, folder=None, sites=None, output=OUT):
+    if folder is None:
+        if grid not in available_grids():
+            raise FileNotFoundError(f'Grid {grid} belum lengkap')
+        folder = FOLDER/'merged'
     data, mask, signature, ha = read_grid(Path(folder), grid)
     dest = output / grid
     dest.mkdir(parents=True, exist_ok=True)
@@ -239,4 +240,4 @@ if __name__ == '__main__':
     summarize_loss()
     sites = audit_sites(reference_points(OUT))
     for grid in available_grids():
-        print(grid, analyze(grid, sites=sites)[0].to_string(index=False))
+        print(grid, analyze(grid, folder=FOLDER/'merged', sites=sites)[0].to_string(index=False))
