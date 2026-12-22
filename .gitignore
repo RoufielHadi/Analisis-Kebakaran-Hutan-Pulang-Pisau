@@ -27,3 +27,13 @@ Thumbs.db
 # Jupyter Checkpoints
 .ipynb_checkpoints/
 
+# Local research inputs, generated results and credentials
+Dataset/
+data/gee/
+output/v2/
+*.part
+*.aux.xml
+*.ovr
+.env.*
+*service-account*.json
+credentials.json
