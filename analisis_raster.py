@@ -26,11 +26,14 @@ def domain(src):
     return geometry_mask([poly], src.shape, src.transform, invert=True)
 
 
-def read_grid(folder, grid):
+def read_grid(folder, grid, years=YEARS):
     stacks = {name: [] for name in FIELDS}
     signature = None
-    for start in range(2001, 2025, 4):
+    excluded = set()
+    for start in years[::4]:
         with rio.open(folder / f'PP_{grid}_{start}.tif') as src:
+            if start == 2021 and src.tags().get('excluded_year') == '2023':
+                excluded.add(2023)
             key = src.crs, src.transform, src.shape
             if signature is None:
                 signature = key
@@ -54,8 +57,10 @@ def read_grid(folder, grid):
                         or (field in ('M', 'full') and not np.isin(values, [0,1]).all())):
                     raise ValueError(name)
                 stacks[field].append(data)
-    for i, year in enumerate(YEARS):
+    for i, year in enumerate(years):
         valid = np.isfinite(stacks['M'][i]) & np.isfinite(stacks['L'][i])
+        if year in excluded and not np.isfinite(stacks['M'][i]).any() and not np.isfinite(stacks['full'][i]).any():
+            continue
         if not valid.any() or not np.isfinite(stacks['full'][i]).any():
             raise ValueError(f'Periksa MODIS dan cakupan bersama {grid} {year}')
     return {k: np.stack(v) for k, v in stacks.items()}, mask, signature, size
@@ -76,23 +81,27 @@ def warp_labels(data, signature, target):
                      dst_crs=target.crs, resampling=Resampling.nearest)[0]
 
 
-def hansen(a, b, valid, signature, dest):
+def hansen(a, b, valid, signature, dest, minimum=20):
     # Recompute recurrence through 2023. Keep loss area on native geographic cells.
-    use = valid[:-1].sum(0) >= 20
-    left, right = [x[:-1].sum(0) >= 2 for x in (a,b)]
+    last = min(23, len(valid))
+    while last and not valid[last-1].any():
+        last -= 1
+    use = valid[:last].sum(0) >= minimum
+    left, right = [x[:last].sum(0) >= 2 for x in (a,b)]
     zone = np.where(use, 1 + left.astype('uint8') + 2*right, 0)
     i = YEARS.index(2015)
     events = np.where(valid[i], a[i].astype('uint8') + 2*b[i], 255)
-    return summarize_loss(zone, signature, dest, events)
+    return summarize_loss(zone, signature, dest, events, last)
 
 
-def summarize_loss(zone=None, signature=None, dest=OUT, events=None):
+def summarize_loss(zone=None, signature=None, dest=OUT, events=None, last=23):
     """Luas pada piksel asli Hansen. Kode 0 di luar domain, 1 di luar zona berulang."""
     dest.mkdir(parents=True, exist_ok=True)
     with rio.open(RAW / HANSEN.format('lossyear')) as src:
         loss = src.read(1)
         if loss.min() < 0 or loss.max() > 23 or src.crs.to_epsg() != 4326:
             raise ValueError('Periksa versi dan CRS Hansen')
+        loss[loss > last] = 0
         group = (warp_labels(zone, signature, src) if zone is not None
                  else np.ones(src.shape, dtype='uint8'))
         group[~domain(src)] = 0
@@ -136,12 +145,12 @@ def summarize_loss(zone=None, signature=None, dest=OUT, events=None):
             values = summary[groups].sum(0)
             area, lost = values.sum(), values[1:].sum()
             rate = lost/area if area else np.nan
-            sensitivity.append(dict(zone=name, treecover2000_min_pct=threshold,
-                                    eligible_ha=area, loss_2001_2023_ha=lost,
+            sensitivity.append(dict(zone=name, end_year=2000+last, treecover2000_min_pct=threshold,
+                                    eligible_ha=area, **{f"loss_2001_{2000+last}_ha":lost},
                                     loss_pct=100*rate, loss_2016_ha=values[16]))
             if threshold == 30:
-                for year, ha in enumerate(values[1:], 2001):
-                    rows.append(dict(zone=name, year=year, loss_ha=ha, eligible_ha=area,
+                for year, ha in enumerate(values[1:last+1], 2001):
+                    rows.append(dict(zone=name, end_year=2000+last, year=year, loss_ha=ha, eligible_ha=area,
                                      total_loss_ha=lost, share=lost/total if total else np.nan, rate=rate))
     frame = pd.DataFrame(rows)
     tests = pd.DataFrame(sensitivity)
@@ -155,34 +164,43 @@ def summarize_loss(zone=None, signature=None, dest=OUT, events=None):
     return frame
 
 
-def available_grids(folder=FOLDER):
-    return prepare_grids(folder)
+def available_grids(folder=FOLDER, end_year=2024):
+    return prepare_grids(folder, end_year)
 
 
-def analyze(grid, folder=None, sites=None, output=OUT):
+def analyze(grid, folder=None, sites=None, output=OUT, end_year=2024):
+    if end_year not in (2020, 2024):
+        raise ValueError("Lengkapi blok empat tahun hingga 2020 atau 2024")
+    years = range(2001, end_year+1)
+    min_valid = 20 if end_year == 2024 else 16
     if folder is None:
-        if grid not in available_grids():
+        if grid not in available_grids(end_year=end_year):
             raise FileNotFoundError(f'Grid {grid} belum lengkap')
         folder = FOLDER/'merged'
-    data, mask, signature, ha = read_grid(Path(folder), grid)
+    data, mask, signature, ha = read_grid(Path(folder), grid, years)
     dest = output / grid
     dest.mkdir(parents=True, exist_ok=True)
     crs, tr, dims = signature
-    audit = dict(crs=crs.to_wkt(), transform=list(tr), dimensions=dims,
+    audit = dict(end_year=end_year, min_valid=min_valid, crs=crs.to_wkt(), transform=list(tr), dimensions=dims,
                  vector_ha=abs(GEOD.geometry_area_perimeter(shape(GEOM))[0])/1e4,
                  grid_ha=float(mask.sum()*ha), cells=int(mask.sum()), bps2022_ha=965090)
     records, annual, hist, classes = [], [], [], []
     primary = np.isfinite(data['L']) & np.isfinite(data['M'])
+    audit["excluded_years"] = [y for y, g in zip(years, primary) if not g.any()]
     for name, arr in [('L',np.isfinite(data['L'])), ('M',np.isfinite(data['M'])), ('common',primary)]:
-        for n, count in enumerate(np.bincount(arr.sum(0)[mask], minlength=25)):
+        for n, count in enumerate(np.bincount(arr.sum(0)[mask], minlength=len(years)+1)):
             hist.append(dict(sensor=name, years=n, cells=count))
-    for i, y in enumerate(YEARS):
+    for i, y in enumerate(years):
         good = primary[i]
         if not good.any():
-            raise ValueError(f'Tidak ada observasi bersama {y}')
+            annual.append(dict(year=y, valid=0, valid_L=int(np.isfinite(data['L'][i]).sum()),
+                               valid_M=0, valid_full=0, valid_matched_full=0))
+            continue
         item = agreement(data['L'][i]>=.5, data['M'][i]==1, good)
         annual.append(dict(year=y, **item, valid_L=int(np.isfinite(data['L'][i]).sum()),
                            valid_M=int(np.isfinite(data['M'][i]).sum()),
+                           valid_full=int(np.isfinite(data['full'][i]).sum()),
+                           valid_matched_full=int((good & np.isfinite(data['full'][i])).sum()),
                            mean_obs=np.nanmean(data['obs'][i][good]),
                            mean_L_fraction=data['L'][i][good].mean(),
                            L_ha=ha*(item['both']+item['only_L']),
@@ -199,13 +217,13 @@ def analyze(grid, folder=None, sites=None, output=OUT):
         label = mode[4] if len(mode)>3 else f'{l}_{m}_{threshold}'
         a, b = (data[l]>=threshold)&valid, (data[m]==1)&valid
         x, y, n = a.sum(0), b.sum(0), valid.sum(0)
-        for minimum in [16,20,24]:
+        for minimum in (16, 20, 24) if end_year == 2024 else (16, 20):
             keep = n >= minimum
             for k in [1,2,5]:
                 records.append(dict(scenario=label, minimum=minimum, F=k,
                                     **agreement(x>=k,y>=k,keep)))
         if i == 0:
-            keep = n >= 20
+            keep = n >= min_valid
             shared = (a & b).sum(0)
             same = shared > 0
             audit['recurrence'] = [
@@ -228,7 +246,7 @@ def analyze(grid, folder=None, sites=None, output=OUT):
             match_sites(sites, data, idx, crs, tr, dest)
             paired = pd.concat([compare_sample(codes, crs, tr, flag) for flag in (False,True)])
             paired.to_csv(dest/'sentinel_2019.csv', index=False)
-            hansen(a,b,valid,signature,dest)
+            hansen(a,b,valid,signature,dest,min_valid)
     (dest/'domain.json').write_text(json.dumps(audit, indent=2))
     for filename, rows in [('annual',annual), ('sensitivity',records), ('coverage',hist), ('classes',classes)]:
         pd.DataFrame(rows).to_csv(dest/f'{filename}.csv',index=False)
@@ -236,8 +254,13 @@ def analyze(grid, folder=None, sites=None, output=OUT):
 
 
 if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--end-year', type=int, choices=[2020, 2024], default=2024)
+    end = parser.parse_args().end_year
+    dest = OUT if end == 2024 else OUT/'sementara_2001_2020'
     inspect()
     summarize_loss()
     sites = audit_sites(reference_points(OUT))
-    for grid in available_grids():
-        print(grid, analyze(grid, folder=FOLDER/'merged', sites=sites)[0].to_string(index=False))
+    for grid in available_grids(end_year=end):
+        print(grid, analyze(grid, folder=FOLDER/'merged', sites=sites, output=dest, end_year=end)[0].to_string(index=False))
