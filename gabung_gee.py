@@ -1,4 +1,6 @@
 """Gabungkan Landsat dan perbaikan MODIS tanpa mengubah GeoTIFF sumber."""
+from calendar import isleap
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -51,21 +53,112 @@ def read_band(src, index, field):
     return a
 
 
-def source(folder, grid, start):
-    ls = folder/f'PP_LS_{grid}_{start}.tif'
-    return ls if ls.is_file() else folder/f'PP_{grid}_{start}.tif'
+def landsat_inputs(folder, grid, start):
+    for prefix in ('PP_LS', 'PP'):
+        file = folder/f'{prefix}_{grid}_{start}.tif'
+        if file.is_file():
+            return [file]
+    return [folder/f'PP_LS1_{grid}_{year}.tif' for year in range(start, start+4)]
+
+
+def modis_input(folder, start):
+    if any(folder.glob('PP_PC_MODIS_*.tif')):
+        return folder/f'PP_PC_MODIS_{start}.tif'
+    raw = folder/f'PP_RAW_MODIS_{start}.tif'
+    return raw if raw.is_file() or not (folder/REPAIR).is_file() else folder/REPAIR
 
 
 def inventory(folder=FOLDER):
     folder = Path(folder)
     rows = []
     for grid in ('native', '250'):
-        for year in STARTS:
-            file = source(folder, grid, year)
-            rows.append(dict(grid=grid, start=year, landsat=file.name if file.is_file()
-                             else f'PP_LS_{grid}_{year}.tif', ls_ready=file.is_file(),
-                             modis_ready=(folder/REPAIR).is_file()))
+        for start in STARTS:
+            files = landsat_inputs(folder, grid, start)
+            missing = [p.name for p in files if not p.is_file()]
+            mod = modis_input(folder, start)
+            rows.append(dict(grid=grid, start=start, landsat=', '.join(p.name for p in files),
+                             ls_ready=not missing, missing_ls=', '.join(missing),
+                             modis=mod.name, modis_ready=mod.is_file()))
     return pd.DataFrame(rows)
+
+
+def stack_years(files, grid, start, dest):
+    """Susun empat tahun tanpa resampling. Tolak pergeseran grid."""
+    if len(files) == 1:
+        return files[0]
+    target = dest/f'LS_{grid}_{start}.tif'
+    tmp = target.with_suffix('.part')
+    with rio.open(files[0]) as first:
+        tr, dims = first.transform, first.shape
+        crs = check_grid(first, grid)
+    with rio.open(tmp, 'w', driver='GTiff', count=36, dtype='float32',
+                  width=dims[1], height=dims[0], transform=tr, crs=crs,
+                  nodata=NODATA, compress='deflate') as out:
+        for offset, file in enumerate(files):
+            with rio.open(file) as src:
+                year = start+offset
+                check_schema(src, names(year, year+1, LS))
+                if (check_grid(src, grid) != crs or src.shape != dims
+                        or not src.transform.almost_equals(tr)):
+                    raise ValueError(f'Grid Landsat berubah: {file.name}')
+                for j, field in enumerate(LS, 1):
+                    a = read_band(src, j, field)
+                    idx = offset*len(LS)+j
+                    out.write(np.where(np.isfinite(a), a, NODATA), idx)
+                    out.set_band_description(idx, f'{year}_{field}')
+        out.update_tags(inputs=','.join(p.name for p in files))
+    tmp.replace(target)
+    return target
+
+
+def monthly_modis(file, start, dest, audit):
+    """Ubah BurnDate/QA bulanan menjadi label M dan full pada grid sumber."""
+    if file.name == REPAIR:
+        return file
+    target = dest/f'MODIS_{start}.tif'
+    tmp = target.with_suffix('.part')
+    with rio.open(file) as src:
+        expected = [f'{y}{m:02d}_{b}' for y in range(start, start+4)
+                    for m in range(1, 13) for b in ('BurnDate', 'QA')]
+        check_schema(src, expected)
+        crs = check_grid(src, 'native')
+        with rio.open(tmp, 'w', driver='GTiff', count=8, dtype='int16', crs=crs,
+                      width=src.width, height=src.height, transform=src.transform,
+                      nodata=NODATA, compress='deflate') as out:
+            for offset in range(4):
+                year = start+offset
+                days = 365 + isleap(year)
+                valid = np.zeros((12, *src.shape), dtype=bool)
+                burned = np.zeros_like(valid)
+                season = np.zeros(src.shape, dtype=bool)
+                july = date(year, 7, 1).timetuple().tm_yday
+                dec = date(year, 12, 1).timetuple().tm_yday
+                for month in range(12):
+                    idx = offset*24+2*month+1
+                    day, qa = src.read([idx,idx+1], masked=True, out_dtype='float32').filled(NODATA)
+                    day = np.nan_to_num(day, nan=NODATA)
+                    qa = np.nan_to_num(qa, nan=NODATA)
+                    present = (day != NODATA) & (qa != NODATA)
+                    if np.any(present & ((day < 0) | (day > days) | (qa < 0) | (qa > 255)
+                                         | (day != np.floor(day)) | (qa != np.floor(qa)))):
+                        raise ValueError(f'Nilai BurnDate/QA salah: {year}-{month+1}')
+                    good = present & ((qa.astype('int32') & 7) == 3)
+                    valid[month] = good
+                    burned[month] = good & (day > 0)
+                    if 6 <= month < 11:
+                        season |= good & (day >= july) & (day < dec)
+                    audit.append(dict(year=year, month=month+1, observed=int(present.sum()),
+                                      valid=int(good.sum()), positive=int(burned[month].sum()),
+                                      negative=int((good & (day == 0)).sum()), source=file.name))
+                for j, (name, sl) in enumerate([('M', slice(6,11)), ('full', slice(None))]):
+                    complete = valid[sl].all(axis=0)
+                    hit = season if name == 'M' else burned.any(axis=0)
+                    result = np.where(complete, hit, NODATA).astype('int16')
+                    out.write(result, offset*2+j+1)
+                    out.set_band_description(offset*2+j+1, f'{year}_{name}')
+            out.update_tags(source=file.name, excluded_year=src.tags().get('excluded_year','none'))
+    tmp.replace(target)
+    return target
 
 
 def combine_block(src, mod, grid, start, target):
@@ -79,9 +172,17 @@ def combine_block(src, mod, grid, start, target):
     tmp = target.with_suffix('.part')
     with rio.open(tmp, 'w', **profile) as out:
         for year in range(start, start+4):
+            excluded = mod.tags().get('excluded_year') == str(year)
             row = dict(grid=grid, year=year, source=Path(src.name).name,
+                       modis=mod.tags().get('source', Path(mod.name).name),
                        corrected_crs=src.crs != crs)
             for j, field in enumerate(FIELDS):
+                if excluded and field in MOD:
+                    out.write(np.full(src.shape, NODATA, dtype='float32'), (year-start)*11+j+1)
+                    out.set_band_description((year-start)*11+j+1, f'{year}_{field}')
+                    row[field] = 0
+                    valid_m = np.zeros(src.shape, dtype=bool)
+                    continue
                 if field in LS:
                     a = read_band(src, (year-start)*len(fields)+j+1, field)
                     if field == 'land':
@@ -89,7 +190,7 @@ def combine_block(src, mod, grid, start, target):
                     if field == 'L':
                         valid_l = np.isfinite(a)
                 else:
-                    raw = read_band(mod, (year-2001)*2+MOD.index(field)+1, field)
+                    raw = read_band(mod, mod.descriptions.index(f'{year}_{field}')+1, field)
                     a = np.full(src.shape, np.nan, dtype='float32')
                     reproject(raw, a, src_transform=mod.transform, src_crs=SPHERE,
                               src_nodata=np.nan, dst_transform=src.transform, dst_crs=crs,
@@ -107,45 +208,52 @@ def combine_block(src, mod, grid, start, target):
                 out.write(np.where(np.isfinite(a), a, NODATA), idx)
                 out.set_band_description(idx, f'{year}_{field}')
             row['common'] = int((valid_l & valid_m).sum())
-            if not row['common']:
+            if not row['common'] and not excluded:
                 raise ValueError(f'{grid} {year} tanpa sel valid bersama')
             stats.append(row)
-        out.update_tags(landsat=Path(src.name).name, modis=REPAIR)
+        out.update_tags(landsat=Path(src.name).name, modis=mod.tags().get('source',REPAIR),
+                        excluded_year=mod.tags().get('excluded_year','none'))
     tmp.replace(target)
     return stats
 
 
-def prepare_grids(folder=FOLDER):
-    """Bangun ulang blok yang sudah tersedia. Jangan gunakan keluaran lama untuk input hilang."""
+def prepare_grids(folder=FOLDER, end_year=2024):
+    """Gabung blok lengkap dan laporkan input yang masih kurang."""
     folder = Path(folder)
     dest = folder/'merged'
-    status = inventory(folder)
-    missing = status.loc[~status.ls_ready, 'landsat'].tolist()
-    if not (folder/REPAIR).is_file():
-        missing.insert(0, REPAIR)
+    dest.mkdir(exist_ok=True)
+    status = inventory(folder).query("start <= @end_year")
+    missing = list(status.loc[~status.ls_ready, 'missing_ls'])
+    missing += status.loc[~status.modis_ready, 'modis'].unique().tolist()
     if missing:
         print('Menunggu ekspor GEE', ', '.join(missing))
-    if not (folder/REPAIR).is_file() or not status.ls_ready.any():
-        return []
-    dest.mkdir(exist_ok=True)
-    stats, ready = [], []
-    with rio.open(folder/REPAIR) as mod:
-        check_grid(mod, 'native')
-        check_schema(mod, names(2001, 2025, MOD))
-        for grid in ('native', '250'):
-            done = 0
-            for year in STARTS:
-                path = source(folder, grid, year)
-                if not path.is_file():
-                    continue
+    stats, audit = [], []
+    done = {'native': 0, '250': 0}
+    starts = range(2001, end_year+1, 4)
+    for year in starts:
+        ls = {}
+        for grid in done:
+            files = landsat_inputs(folder, grid, year)
+            if all(p.is_file() for p in files):
+                ls[grid] = stack_years(files, grid, year, dest)
+        raw = modis_input(folder, year)
+        if not raw.is_file():
+            continue
+        file = monthly_modis(raw, year, dest, audit)
+        if audit:
+            pd.DataFrame(audit).to_csv(dest/'modis_monthly.csv', index=False)
+        with rio.open(file) as mod:
+            check_grid(mod, 'native')
+            check_schema(mod, names(2001, 2025, MOD) if file.name == REPAIR
+                         else names(year, year+4, MOD))
+            for grid, path in ls.items():
                 target = dest/f'PP_{grid}_{year}.tif'
                 with rio.open(path) as src:
                     stats.extend(combine_block(src, mod, grid, year, target))
-                done += 1
-            if done == len(STARTS):
-                ready.append(grid)
-    pd.DataFrame(stats).to_csv(dest/'merge_audit.csv', index=False)
-    return ready
+                done[grid] += 1
+    if stats:
+        pd.DataFrame(stats).to_csv(dest/'merge_audit.csv', index=False)
+    return [g for g, count in done.items() if count == len(starts)]
 
 
 if __name__ == '__main__':

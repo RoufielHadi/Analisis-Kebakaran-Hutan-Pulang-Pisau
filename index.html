@@ -90,7 +90,7 @@
       <!-- Bagian 2: ringkasan metrik evaluasi konsistensi spasial dalam bentuk tabel satu warna -->
       <section class="panel-section">
         <h2 class="section-title">2. Hasil Metrik Evaluasi Konsistensi</h2>
-        <p><strong>Arsip eksperimen 2000–2024.</strong> Peta dan angka pada halaman ini menggunakan ekspor lama dengan cakupan wilayah dan musim yang berbeda. Hasil revisi 2001–2024 masih menunggu ekspor ulang.</p>
+        <p><strong>Analisis diperbarui 22 Desember 2026.</strong> Grafik memakai hasil tahunan pada grid equal-area 250 m. Untuk F ≥ 1, IoU kumulatif 0,437. Ambang kelengkapan mensyaratkan sedikitnya 20 tahun valid bersama dan hanya 2.094 dari 155.466 sel (1,35%) yang memenuhi. September 2023 MODIS tidak tersedia dan dikecualikan. Lapisan raster pratinjau belum diperbarui, sehingga gunakan grafik dan angka ini untuk hasil terbaru.</p>
         <table class="metrics-table" aria-label="Tabel hasil metrik evaluasi konsistensi spasial">
           <thead>
             <tr>
@@ -100,36 +100,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Luas Terbakar Landsat</td>
-              <td class="num-col">187.900 ha</td>
-              <td class="note-col">30.064 piksel (F ≥ 1)</td>
-            </tr>
-            <tr>
-              <td>Luas Terbakar MODIS</td>
-              <td class="num-col">838.468 ha</td>
-              <td class="note-col">134.155 piksel (F ≥ 1)</td>
-            </tr>
-            <tr>
-              <td>Keduanya Sepakat (Irisan)</td>
-              <td class="num-col">135.518 ha</td>
-              <td class="note-col">21.683 piksel (Agreement)</td>
-            </tr>
-            <tr>
-              <td>IoU (Jaccard Index)</td>
-              <td class="num-col">15,21%</td>
-              <td class="note-col">0,1521 (2000–2024)</td>
-            </tr>
-            <tr>
-              <td>Dice Similarity Coeff</td>
-              <td class="num-col">26,41%</td>
-              <td class="note-col">0,2641 (F1-Spasial)</td>
-            </tr>
-            <tr>
-              <td>Kehilangan tutupan pohon di zona F &gt;= 2</td>
-              <td class="num-col">32,61%</td>
-              <td class="note-col">462.206 ha di zona F ≥ 2</td>
-            </tr>
+            <tr><td>IoU kumulatif F ≥ 1, 250 m</td><td class="num-col">43,70%</td><td class="note-col">2.094 sel valid; minimal 20 tahun bersama</td></tr>
+            <tr><td>IoU kumulatif F ≥ 2, 250 m</td><td class="num-col">32,29%</td><td class="note-col">279 sel positif bersama</td></tr>
+            <tr><td>Median IoU tahunan, 250 m</td><td class="num-col">1,84%</td><td class="note-col">23 tahun terdefinisi; 2023 tanpa September</td></tr>
+            <tr><td>IoU kumulatif F ≥ 1, MODIS asli</td><td class="num-col">49,41%</td><td class="note-col">510 sel valid; minimal 20 tahun bersama</td></tr>
+            <tr><td>IoU kumulatif F ≥ 2, MODIS asli</td><td class="num-col">37,50%</td><td class="note-col">78 sel positif bersama</td></tr>
+            <tr><td>Cakupan domain valid, 250 m</td><td class="num-col">1,35%</td><td class="note-col">2.094 dari 155.466 sel</td></tr>
+            <tr><td>Cakupan domain valid, MODIS asli</td><td class="num-col">1,12%</td><td class="note-col">510 dari 45.435 sel</td></tr>
           </tbody>
         </table>
       </section>

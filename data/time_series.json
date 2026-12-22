@@ -1,45 +1,243 @@
 {
-  "project": "Analisis Frekuensi Karhutla Berulang & Konsistensi Spasial Landsat vs MODIS",
-  "location": "Kabupaten Pulang Pisau, Kalimantan Tengah, Indonesia",
+  "project": "Kesepakatan spasial-temporal Landsat dan MODIS",
+  "location": "Kabupaten Pulang Pisau, Kalimantan Tengah",
   "period": "2001-2024",
-  "total_area_ha": 899700,
-  "sensors": {
-    "landsat": "MapBiomas Fire Indonesia Collection 2 (30m)",
-    "modis": "NASA MODIS MCD64A1 Collection 6.1 (500m)",
-    "deforestation": "UMD Hansen Global Forest Change v1.11 (30m)"
-  },
+  "update_date": "2026-12-22",
+  "missing_modis_months": [
+    "2023-09"
+  ],
+  "primary_grid": "250 m equal-area EPSG:6933",
+  "minimum_valid_years": 20,
   "summary_metrics": {
-    "mean_annual_iou": 0.582,
-    "mean_annual_dice": 0.724,
-    "total_deforestation_ha_2001_2023": 218450,
-    "high_recurrent_fire_ha_gte_3": 142380,
-    "correlation_fire_deforestation": 0.842
+    "valid_cells_250m": 2094,
+    "domain_cells_250m": 155466,
+    "valid_percent_250m": 1.346918,
+    "iou_F1_250m": 0.437037,
+    "iou_F2_250m": 0.322917,
+    "median_annual_iou_250m": 0.018425,
+    "valid_cells_native": 510,
+    "domain_cells_native": 45435,
+    "valid_percent_native": 1.122483,
+    "iou_F1_native": 0.494071,
+    "iou_F2_native": 0.375,
+    "median_annual_iou_native": 0.013611
   },
   "timeline": [
-    {"year": 2001, "landsat_burned_ha": 14250, "modis_burned_ha": 11800, "iou": 0.521, "dice": 0.685, "deforestation_ha": 5840, "notes": "Fase awal pasca-PLG 1 Juta Hektar"},
-    {"year": 2002, "landsat_burned_ha": 68400, "modis_burned_ha": 61200, "iou": 0.635, "dice": 0.776, "deforestation_ha": 18450, "notes": "El Nino Moderat - Kebakaran gambut meluas"},
-    {"year": 2003, "landsat_burned_ha": 11200, "modis_burned_ha": 9400, "iou": 0.498, "dice": 0.665, "deforestation_ha": 4920, "notes": "Tahun basah relatif"},
-    {"year": 2004, "landsat_burned_ha": 35600, "modis_burned_ha": 31500, "iou": 0.584, "dice": 0.737, "deforestation_ha": 9120, "notes": "Kemarau sedang di blok eks-PLG"},
-    {"year": 2005, "landsat_burned_ha": 24800, "modis_burned_ha": 21300, "iou": 0.552, "dice": 0.711, "deforestation_ha": 7380, "notes": "Kebakaran terfragmentasi di semak belukar"},
-    {"year": 2006, "landsat_burned_ha": 94500, "modis_burned_ha": 87600, "iou": 0.672, "dice": 0.804, "deforestation_ha": 24100, "notes": "El Nino Kuat - Kebakaran asap lintas batas"},
-    {"year": 2007, "landsat_burned_ha": 9200, "modis_burned_ha": 7800, "iou": 0.465, "dice": 0.635, "deforestation_ha": 3890, "notes": "La Nina basah"},
-    {"year": 2008, "landsat_burned_ha": 8400, "modis_burned_ha": 6900, "iou": 0.451, "dice": 0.622, "deforestation_ha": 3610, "notes": "Aktivitas kebakaran rendah"},
-    {"year": 2009, "landsat_burned_ha": 58300, "modis_burned_ha": 52100, "iou": 0.618, "dice": 0.764, "deforestation_ha": 14900, "notes": "El Nino moderat di Kahayan Hilir"},
-    {"year": 2010, "landsat_burned_ha": 3200, "modis_burned_ha": 2600, "iou": 0.385, "dice": 0.556, "deforestation_ha": 2150, "notes": "Tahun sangat basah (Kemarau basah)"},
-    {"year": 2011, "landsat_burned_ha": 19500, "modis_burned_ha": 16800, "iou": 0.534, "dice": 0.696, "deforestation_ha": 6420, "notes": "Kebakaran semak gambut tepi kanal"},
-    {"year": 2012, "landsat_burned_ha": 28400, "modis_burned_ha": 25100, "iou": 0.571, "dice": 0.727, "deforestation_ha": 8800, "notes": "Kemarau normal"},
-    {"year": 2013, "landsat_burned_ha": 12100, "modis_burned_ha": 10300, "iou": 0.504, "dice": 0.670, "deforestation_ha": 5120, "notes": "Transisi sensor Landsat 7 ke Landsat 8"},
-    {"year": 2014, "landsat_burned_ha": 62400, "modis_burned_ha": 56800, "iou": 0.641, "dice": 0.781, "deforestation_ha": 16750, "notes": "Pemanasan awal menjelang El Nino super"},
-    {"year": 2015, "landsat_burned_ha": 182400, "modis_burned_ha": 169500, "iou": 0.768, "dice": 0.869, "deforestation_ha": 42600, "notes": "Mega El Nino 2015 - Bencana Karhutla Nasional"},
-    {"year": 2016, "landsat_burned_ha": 2100, "modis_burned_ha": 1500, "iou": 0.342, "dice": 0.510, "deforestation_ha": 1980, "notes": "La Nina kuat pasca 2015"},
-    {"year": 2017, "landsat_burned_ha": 4800, "modis_burned_ha": 3900, "iou": 0.421, "dice": 0.592, "deforestation_ha": 2750, "notes": "Kondisi terkendali"},
-    {"year": 2018, "landsat_burned_ha": 38700, "modis_burned_ha": 34200, "iou": 0.595, "dice": 0.746, "deforestation_ha": 9840, "notes": "Peningkatan kembali titik api kemarau"},
-    {"year": 2019, "landsat_burned_ha": 124300, "modis_burned_ha": 114800, "iou": 0.724, "dice": 0.840, "deforestation_ha": 28900, "notes": "El Nino Positif IOD - Kebakaran gambut kedua terbesar"},
-    {"year": 2020, "landsat_burned_ha": 3600, "modis_burned_ha": 2800, "iou": 0.392, "dice": 0.563, "deforestation_ha": 2340, "notes": "La Nina tiga tahun berturut-turut"},
-    {"year": 2021, "landsat_burned_ha": 4100, "modis_burned_ha": 3200, "iou": 0.410, "dice": 0.582, "deforestation_ha": 2610, "notes": "Musim kemarau basah"},
-    {"year": 2022, "landsat_burned_ha": 5200, "modis_burned_ha": 4300, "iou": 0.435, "dice": 0.606, "deforestation_ha": 2980, "notes": "Aktivitas kebakaran minimum"},
-    {"year": 2023, "landsat_burned_ha": 73600, "modis_burned_ha": 67400, "iou": 0.662, "dice": 0.796, "deforestation_ha": 17200, "notes": "El Nino Moderat - Peningkatan kembali karhutla gambut"},
-    {"year": 2024, "landsat_burned_ha": 16400, "modis_burned_ha": 14100, "iou": 0.518, "dice": 0.682, "deforestation_ha": 5910, "notes": "Evaluasi tahun berjalan (konsistensi stabil)"}
+    {
+      "year": 2001,
+      "landsat_burned_ha": 1125.0,
+      "modis_burned_ha": 6368.75,
+      "iou": 0.048077,
+      "dice": 0.091743,
+      "valid_cells": 52640,
+      "notes": ""
+    },
+    {
+      "year": 2002,
+      "landsat_burned_ha": 625.0,
+      "modis_burned_ha": 53018.75,
+      "iou": 0.002102,
+      "dice": 0.004194,
+      "valid_cells": 54212,
+      "notes": ""
+    },
+    {
+      "year": 2003,
+      "landsat_burned_ha": 6106.25,
+      "modis_burned_ha": 17437.5,
+      "iou": 0.206985,
+      "dice": 0.342978,
+      "valid_cells": 30424,
+      "notes": ""
+    },
+    {
+      "year": 2004,
+      "landsat_burned_ha": 7012.5,
+      "modis_burned_ha": 58031.25,
+      "iou": 0.080798,
+      "dice": 0.149515,
+      "valid_cells": 86790,
+      "notes": ""
+    },
+    {
+      "year": 2005,
+      "landsat_burned_ha": 3356.25,
+      "modis_burned_ha": 29043.75,
+      "iou": 0.041591,
+      "dice": 0.079861,
+      "valid_cells": 104259,
+      "notes": ""
+    },
+    {
+      "year": 2006,
+      "landsat_burned_ha": 775.0,
+      "modis_burned_ha": 77381.25,
+      "iou": 0.002485,
+      "dice": 0.004958,
+      "valid_cells": 75625,
+      "notes": ""
+    },
+    {
+      "year": 2007,
+      "landsat_burned_ha": 3343.75,
+      "modis_burned_ha": 2525.0,
+      "iou": 0.005353,
+      "dice": 0.01065,
+      "valid_cells": 93716,
+      "notes": ""
+    },
+    {
+      "year": 2008,
+      "landsat_burned_ha": 1493.75,
+      "modis_burned_ha": 937.5,
+      "iou": 0.045699,
+      "dice": 0.087404,
+      "valid_cells": 18361,
+      "notes": ""
+    },
+    {
+      "year": 2009,
+      "landsat_burned_ha": 3087.5,
+      "modis_burned_ha": 91137.5,
+      "iou": 0.011948,
+      "dice": 0.023614,
+      "valid_cells": 82744,
+      "notes": ""
+    },
+    {
+      "year": 2010,
+      "landsat_burned_ha": 37.5,
+      "modis_burned_ha": 0.0,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 14610,
+      "notes": ""
+    },
+    {
+      "year": 2011,
+      "landsat_burned_ha": 6687.5,
+      "modis_burned_ha": 11625.0,
+      "iou": 0.217283,
+      "dice": 0.356997,
+      "valid_cells": 54042,
+      "notes": ""
+    },
+    {
+      "year": 2012,
+      "landsat_burned_ha": 5425.0,
+      "modis_burned_ha": 69075.0,
+      "iou": 0.047176,
+      "dice": 0.090101,
+      "valid_cells": 131448,
+      "notes": ""
+    },
+    {
+      "year": 2013,
+      "landsat_burned_ha": 1987.5,
+      "modis_burned_ha": 13875.0,
+      "iou": 0.040164,
+      "dice": 0.077226,
+      "valid_cells": 125394,
+      "notes": ""
+    },
+    {
+      "year": 2014,
+      "landsat_burned_ha": 3693.75,
+      "modis_burned_ha": 80600.0,
+      "iou": 0.018425,
+      "dice": 0.036183,
+      "valid_cells": 132860,
+      "notes": ""
+    },
+    {
+      "year": 2015,
+      "landsat_burned_ha": 2056.25,
+      "modis_burned_ha": 59062.5,
+      "iou": 0.02024,
+      "dice": 0.039677,
+      "valid_cells": 39851,
+      "notes": ""
+    },
+    {
+      "year": 2016,
+      "landsat_burned_ha": 6337.5,
+      "modis_burned_ha": 37.5,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 140939,
+      "notes": ""
+    },
+    {
+      "year": 2017,
+      "landsat_burned_ha": 462.5,
+      "modis_burned_ha": 2537.5,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 130365,
+      "notes": ""
+    },
+    {
+      "year": 2018,
+      "landsat_burned_ha": 2731.25,
+      "modis_burned_ha": 43693.75,
+      "iou": 0.01893,
+      "dice": 0.037157,
+      "valid_cells": 146598,
+      "notes": ""
+    },
+    {
+      "year": 2019,
+      "landsat_burned_ha": 1937.5,
+      "modis_burned_ha": 85075.0,
+      "iou": 0.014353,
+      "dice": 0.028301,
+      "valid_cells": 141181,
+      "notes": ""
+    },
+    {
+      "year": 2020,
+      "landsat_burned_ha": 231.25,
+      "modis_burned_ha": 0.0,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 144603,
+      "notes": ""
+    },
+    {
+      "year": 2021,
+      "landsat_burned_ha": 250.0,
+      "modis_burned_ha": 0.0,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 114415,
+      "notes": ""
+    },
+    {
+      "year": 2022,
+      "landsat_burned_ha": 37.5,
+      "modis_burned_ha": 0.0,
+      "iou": 0.0,
+      "dice": 0.0,
+      "valid_cells": 63506,
+      "notes": ""
+    },
+    {
+      "year": 2023,
+      "landsat_burned_ha": null,
+      "modis_burned_ha": null,
+      "iou": null,
+      "dice": null,
+      "valid_cells": 0,
+      "notes": "September 2023 MODIS tidak tersedia"
+    },
+    {
+      "year": 2024,
+      "landsat_burned_ha": 656.25,
+      "modis_burned_ha": 2550.0,
+      "iou": 0.03012,
+      "dice": 0.05848,
+      "valid_cells": 144953,
+      "notes": ""
+    }
   ]
 }
-

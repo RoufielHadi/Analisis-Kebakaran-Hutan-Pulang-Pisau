@@ -22,7 +22,7 @@
 
 Analisis menggunakan batas administratif [OpenStreetMap, relasi 16179714](https://www.openstreetmap.org/relation/16179714) © OpenStreetMap contributors, ODbL. Tidak ada stratifikasi gambut. Batas lokal seluas 971.458 ha dibandingkan dengan [BPS Kalimantan Tengah tahun 2022](https://kalteng.bps.go.id/id/statistics-table/3/VUZwV01tSlpPVlpsWlRKbmMxcFhhSGhEVjFoUFFUMDkjMw%3D%3D/total-area-and-number-of-islands-by-regency-municipality-in-kalimantan-tengah-province--2022.html?year=2022) sebesar 965.090 ha. Tahun ekstraksi OSM belum tercatat.
 
-**Status:** hasil akhir menunggu ekspor baru. Web GIS, data/time_series.json, gambar dan CSV lama dalam output adalah arsip eksperimen terdahulu. Raster lama terpotong di utara, kehilangan kode NoData dan memakai periode tidak sebanding. Jangan gunakan untuk kesimpulan versi ini.
+**Status:** hasil analisis revisi disimpan di output/v2 setelah validasi MODIS. Web GIS, data/time_series.json, gambar dan CSV lama dalam output adalah arsip eksperimen terdahulu. Raster lama terpotong di utara, kehilangan kode NoData dan memakai periode tidak sebanding. Jangan gunakan untuk kesimpulan versi ini.
 
 ### Menjalankan dari direktori repositori
 
@@ -35,12 +35,24 @@ python siapkan_gee.py
 ```
 
 1. Buka [Earth Engine Code Editor](https://code.earthengine.google.com/) dengan proyek yang memiliki akses. Tempel isi data/gee/Pulang_Pisau_GEE.js. Batas sudah tertanam. Periksa garis batas, lokasi dan luas sebelum memulai tugas.
-2. Untuk melanjutkan arsip lama, pertahankan sepuluh file PP_{native,250}_{2001,2005,2009,2013,2017}.tif di `data/gee`. Skrip v4 membuat dua tugas Landsat 2021–2024. Tunggu juga pemeriksaan MODIS di Console sebelum menjalankan tugas. Salin hasil Drive PP_v4 ke folder yang sama dengan nama asli.
-   - `PP_MODIS_native_2001_2024.tif` memuat 48 band M dan full pada grid MODIS.
-   - `PP_LS_native_2021.tif` dan `PP_LS_250_2021.tif` masing-masing memuat 36 band. Jika dua file 2021 versi 44 band sudah tersedia, atur DO_LANDSAT=false. Jika hanya satu tersedia, jalankan tugas Landsat yang masih kurang. Versi PP_LS diutamakan.
-   - Untuk reproduksi dari nol, isi LANDSAT_BLOCKS dengan [2001,2005,2009,2013,2017,2021]. Jika Console melaporkan band tanpa data, periksa ketersediaan bulan dan QA. Jangan mengisi nilai hilang dengan nol.
-3. Jalankan `python analisis_raster.py` atau gunakan Run All pada [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb). Audit Sentinel-2 dan Hansen tetap bisa berjalan sebelum ekspor lengkap. Untuk penggabungan saja jalankan `python gabung_gee.py`. Hasil gabungan 44 band per empat tahun dan merge_audit.csv disimpan di `data/gee/merged`. Kolom common menghitung piksel valid bersama sebelum masker pusat sel. Analisis lengkap per grid membutuhkan enam blok dan disimpan di output/v2/native dan output/v2/250. Jalankan ulang setelah menambahkan berkas.
-4. Untuk pemeriksaan eksploratif arsip lokal saja, `python referensi.py --archive` memerlukan dua berkas Dataset/{Landsat,MODIS}_Tahap4_Stack_Biner_2001_2024.tif. Tahap ini opsional.
+2. Skrip v5 melanjutkan arsip Landsat 2001–2020 dan grid 250 m 2021–2024 yang telah tersedia. Simpan hasil dari Drive PP_v5 ke `data/gee` tanpa mengganti nama. Uji PP_LS1_native_2021 dan PP_RAW_MODIS_2001 terlebih dahulu.
+   - Empat file PP_LS1_native_2021 hingga PP_LS1_native_2024 masing-masing memuat sembilan band satu tahun. Ukuran komputasi per potongan 32 piksel. Bila memori masih habis, ubah SHARD menjadi 16 dan jalankan hanya tahun yang gagal melalui NATIVE_YEARS.
+   - Enam file PP_RAW_MODIS mulai 2001, 2005, 2009, 2013, 2017 dan 2021 masing-masing memuat 48 pasangan BurnDate dan QA. Jika keenam file sudah ada, gunakan MODIS_STARTS = [].
+   - Pembaca Landsat memilih PP_LS 36 band, lalu PP 44 band, lalu empat file tahunan PP_LS1. Untuk memulai dari nol, isi NATIVE_YEARS dan YEARS_250 dengan seluruh tahun 2001–2024 serta gunakan semua blok MODIS.
+3. Jalankan `python modis_pc.py --download` untuk mengambil MCD64A1.061 langsung dari [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/modis-64A1-061). Ekspor GEE bulanan tetap diperlukan sebagai pembanding positif dan acuan grid karena tidak memuat nol darat valid. Siapkan keenam blok PP_RAW_MODIS dan jangan gunakan v4 untuk langkah ini. Unduhan menyimpan dua potongan tiap bulan di data/raw/mcd64_pc tanpa token. Untuk memeriksa ulang cache lokal jalankan `python modis_pc.py`. Enam blok PP_PC_MODIS yang lolos pemeriksaan diprioritaskan bersama-sama sehingga data dari sumber berbeda tidak bercampur.
+4. Jalankan `python analisis_raster.py` atau gunakan Run All pada [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb). Audit Sentinel-2 dan Hansen tetap bisa berjalan sebelum ekspor lengkap. Untuk penggabungan saja jalankan `python gabung_gee.py`. Hasil gabungan 44 band per empat tahun dan merge_audit.csv disimpan di `data/gee/merged`. Kolom common menghitung piksel valid bersama sebelum masker pusat sel. Analisis lengkap per grid membutuhkan enam blok dan disimpan di output/v2/native dan output/v2/250. Jalankan ulang setelah menambahkan berkas.
+5. Jalankan `python ringkasan.py` untuk memeriksa konsistensi hasil, membuat grafik dan menghasilkan ringkasan kedua grid. Notebook menjalankan langkah yang sama.
+6. Untuk pemeriksaan eksploratif arsip lokal saja, `python referensi.py --archive` memerlukan dua berkas Dataset/{Landsat,MODIS}_Tahap4_Stack_Biner_2001_2024.tif. Tahap ini opsional.
+
+### Periode sementara 2001–2020
+
+Jika 480 potongan untuk 2001–2020 sudah tersimpan, jalankan `python modis_pc.py --end-year 2020` lalu `python analisis_raster.py --end-year 2020`. Notebook mendeteksi periode berdasarkan cache dan menyimpan tabel, peta serta grafik di `output/v2/sementara_2001_2020`. Batas sementara 16 tahun valid bersama digunakan untuk eksplorasi. Perbandingan dengan 20 tahun tetap tersedia. Perintah `python ringkasan.py --end-year 2020` membuat ulang ringkasannya.
+
+Bila 2001–2020 sudah tersedia, jalankan `python modis_pc.py --download --start-year 2021`. Blok lama tetap diaudit tanpa meminta katalog lama.
+
+Untuk September 2023, gunakan granula asli NASA [MCD64A1.061](https://doi.org/10.5067/MODIS/MCD64A1.061) dengan nama `MCD64A1.A2023244.h29v09.061.*.hdf` dari Earthdata. Simpan di data/raw. Pasang dependensi opsional dengan `python -m pip install pyhdf`, kemudian jalankan `python modis_pc.py --september-hdf data/raw/NAMA_BERKAS.hdf` dengan nama aktual. Importir memeriksa metadata, ukuran tile, tanggal dan QA positif terhadap GEE, serta nol valid. Periksa 288 baris bulanan, 576 baris manifes, tanpa mismatch dan tanpa bulan kosong sebelum memakai hasil akhir. Notebook menghentikan analisis 24 tahun bila bulan tersebut belum terverifikasi.
+
+Mode diagnostik CLI tetap dapat membuat blok parsial. Jika hanya kedua band September 2023 yang hilang, pemrosesan menandai tahun itu sebagai tidak tersedia. Periksa excluded_years di domain.json. Batas akhir Hansen pada analisis zona mengikuti tahun valid terakhir hingga 2023. Jangan gunakan hasil tanpa memeriksa valid dan valid_pct.
 
 ### Data pembanding 2019
 
