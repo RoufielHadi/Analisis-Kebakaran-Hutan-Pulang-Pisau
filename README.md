@@ -17,141 +17,49 @@
 | **Roufiel Hadi** | **241524028** | D4 Teknik Informatika | Arsitektur Sistem, Pipeline Pengolahan Raster GEE dan Harmonisasi Spasial |
 | **Amalia Khoerina** | **241524003** | D4 Teknik Informatika | Evaluasi Metrik Konsistensi Spasial (IoU, Dice), Analisis Deforestasi, dan Web GIS |
 
----
 
-## Ringkasan Eksekutif dan Latar Belakang
+## Revisi penelitian
 
-Kebakaran hutan dan lahan (karhutla) merupakan persoalan lingkungan berulang di Indonesia yang berdampak signifikan terhadap degradasi ekosistem gambut, gangguan kabut asap, dan pelepasan emisi karbon. Kabupaten Pulang Pisau di Provinsi Kalimantan Tengah merupakan salah satu wilayah dengan kerawanan tinggi akibat sejarah pembuatan saluran drainase gambut pada proyek eks-Pengembangan Lahan Gambut (PLG) Sejuta Hektar.
+Analisis menggunakan batas administratif [OpenStreetMap, relasi 16179714](https://www.openstreetmap.org/relation/16179714) © OpenStreetMap contributors, ODbL. Tidak ada stratifikasi gambut. Batas lokal seluas 971.458 ha dibandingkan dengan [BPS Kalimantan Tengah tahun 2022](https://kalteng.bps.go.id/id/statistics-table/3/VUZwV01tSlpPVlpsWlRKbmMxcFhhSGhEVjFoUFFUMDkjMw%3D%3D/total-area-and-number-of-islands-by-regency-municipality-in-kalimantan-tengah-province--2022.html?year=2022) sebesar 965.090 ha. Tahun ekstraksi OSM belum tercatat.
 
-Penelitian ini memetakan **frekuensi area terbakar berulang selama rentang waktu 2001–2024** serta mengevaluasi **konsistensi spasial antara dua produk penginderaan jauh multi-sensor**:
-1. **Produk Berbasis Landsat (Resolusi 30 meter):** Ekstraksi Normalized Burn Ratio (NBR) terkalibrasi dengan Surface Reflectance Tier 1 dan penyaringan badan air.
-2. **Produk MODIS Burned Area (Resolusi 500 meter):** NASA MODIS MCD64A1 Collection 6.1 bulanan.
-3. **Analisis Korelasi Deforestasi:** Integrasi data **Hansen Global Forest Change (GFC) v1.11** untuk membuktikan hubungan antara frekuensi kebakaran berulang dengan kehilangan tutupan kanopi pohon.
+**Status:** hasil akhir menunggu ekspor baru. Web GIS, data/time_series.json, gambar dan CSV lama dalam output adalah arsip eksperimen terdahulu. Raster lama terpotong di utara, kehilangan kode NoData dan memakai periode tidak sebanding. Jangan gunakan untuk kesimpulan versi ini.
 
----
+### Menjalankan dari direktori repositori
 
-## Rumusan Masalah dan Tujuan Penelitian
+Gunakan Python 3.11–3.13 dalam lingkungan virtual. Perintah berikut mengambil potongan data publik dan menghasilkan skrip GEE lokal berisi batas lengkap.
 
-1. Menganalisis distribusi spasial frekuensi area terbakar berulang di Kabupaten Pulang Pisau periode 2001–2024.
-2. Membandingkan estimasi luas area terbakar tahunan antara produk berbasis Landsat (30 m) dan MODIS (500 m).
-3. Mengukur tingkat kesesuaian spasial antarsensor menggunakan metrik **Intersection over Union (IoU / Jaccard Index)** dan **Dice Similarity Coefficient** pada grid analisis terpadu 250 meter.
-4. Mengidentifikasi pola ketidaksepakatan (*omission/commission error*) antara kedua produk satelit.
-5. Mengevaluasi proporsi kehilangan tutupan kanopi pohon yang berada di dalam zona kebakaran berulang.
-
----
-
-## Metodologi Pengolahan Citra Digital
-
-```mermaid
-flowchart TD
-    A1[Raster Tahunan Landsat 30m] --> B1[Binarisasi Spektral NBR dan Water Masking]
-    A2[Raster Bulanan MODIS 500m] --> B2[Binarisasi Tahunan: BurnDate > 0]
-    
-    B1 --> C1[Harmonisasi Grid Terpadu 250m]
-    B2 --> C2[Harmonisasi Grid Terpadu 250m]
-    
-    C1 --> D1[Akumulasi Frekuensi Landsat: F = sum Bt]
-    C2 --> D2[Akumulasi Frekuensi MODIS: F = sum Bt]
-    
-    C1 & C2 --> E[Evaluasi Konsistensi Spasial Multi-Sensor]
-    E --> F1[Metrik IoU dan Dice Coefficient]
-    E --> F2[Matriks Kesepakatan Spasial: Agreement / Disagreement]
-    
-    D1 & D2 --> G[Korelasi Deforestasi Hansen GFC v1.11]
-    G --> H[Peta Sintesis Zona Kerawanan dan Deforestasi]
+```sh
+python -m pip install -r requirements.txt
+python referensi.py --download
+python siapkan_gee.py
 ```
 
-### 1. Binarisasi Tahunan dan Akumulasi Frekuensi
-Untuk setiap tahun $t \in [2001, 2024]$, piksel diklasifikasikan secara biner:
-$$B_t(x, y) = \begin{cases} 1, & \text{jika piksel terklasifikasi terbakar dan bukan badan air} \\ 0, & \text{jika valid dan tidak terbakar} \\ \text{NoData}, & \text{jika tertutup awan atau di luar wilayah studi} \end{cases}$$
+1. Buka [Earth Engine Code Editor](https://code.earthengine.google.com/) dengan proyek yang memiliki akses. Tempel isi data/gee/Pulang_Pisau_GEE.js. Batas sudah tertanam. Periksa garis batas, lokasi dan luas sebelum memulai tugas.
+2. Jalankan 12 tugas Drive ke folder PP_v2. Simpan GeoTIFF ke data/gee/ tanpa mengganti nama. Setiap grid (native dan 250) memiliki blok awal 2001, 2005, 2009, 2013, 2017, 2021. Masing-masing memuat 44 band. Periksa blok pertama sebelum menjalankan sisanya.
+3. Jalankan `python analisis_raster.py` atau buka [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb) dari checkout ini dan gunakan kernel yang sama. Audit Sentinel-2 dan Hansen berjalan sebelum ekspor lengkap. Setiap grid diproses setelah keenam berkasnya ada. Raster dengan grid atau skema band keliru ditolak. Jalankan ulang setelah unduhan selesai. Hasil masuk ke output/v2/native dan output/v2/250.
+4. Untuk pemeriksaan eksploratif arsip lokal saja, `python referensi.py --archive` memerlukan dua berkas Dataset/{Landsat,MODIS}_Tahap4_Stack_Biner_2001_2024.tif. Tahap ini opsional.
 
-Akumulasi frekuensi terbakar dihitung melalui penjumlahan temporal:
-$$F(x, y) = \sum_{t=2001}^{2024} B_t(x, y)$$
+### Data pembanding 2019
 
-**Klasifikasi Kelas Frekuensi:**
-* **0 tahun:** Tidak pernah terdeteksi terbakar.
-* **1 tahun:** Terbakar 1 kali (kebakaran insidental).
-* **2–4 tahun:** Frekuensi Rendah–Sedang.
-* **5–8 tahun:** Frekuensi Sedang–Tinggi.
-* **$\ge 9$ tahun:** Frekuensi Sangat Tinggi (titik rawan kronis).
+- [Zenodo 4551243](https://zenodo.org/records/4551243) menyediakan dua ZIP. Gunakan kolom Reference dari Reference_dataset. Berdasarkan [metode penulis](https://essd.copernicus.org/articles/13/5353/2021/), titik mewakili interpretasi tahunan Sentinel-2 ukuran 20 m. Sebanyak 30 dari 1.298 titik berada dalam batas lokal, terdiri dari 22 YES dan 8 NO. Peta kelas Burn pada ZIP kedua dikecualikan dari label acuan. Di dalam kotak batas terdapat 566 dari 3.651 geometri poligon yang tidak valid.
+- [Sentinel-2 L2A COG](https://registry.opendata.aws/sentinel-2-l2a-cogs/) tile 49MHT. Empat tanggal di lokasi pusat dan dua di utara. SCL 4/5, NIR B8A dan SWIR2 B12 20 m. B03/B04 10 m dirata-ratakan untuk visualisasi dan pemeriksaan sinyal. Bandingkan 25 Juli dengan 23 Oktober, keluarkan sel tepi dan wajibkan ≥80% pasangan piksel lolos penyaringan. Sampel dipilih dari pola ketidaksepakatan, sehingga tidak mewakili seluruh kabupaten. dNBR > 0,2 hanya indikator eksploratif.
+- [Hansen GFC 2023 v1.11](https://storage.googleapis.com/earthenginepartners-hansen/GFC-2023-v1.11/download.html) tile 00N_110E. Gunakan lossyear, treecover2000 dan datamask pada grid asal. Kehilangan tutupan pohon memiliki beberapa kemungkinan penyebab.
 
-### 2. Harmonisasi Spasial (Grid Terpadu 250 meter)
-Untuk menjembatani perbedaan resolusi nominal Landsat (30 m) dan MODIS (500 m), evaluasi komparatif diterapkan pada **grid analisis terpadu 250 meter** menggunakan reduksi fraksi area untuk Landsat dan resampling berbasis nearest/bilinear untuk MODIS.
+Daftar berkas dan hash tersedia di output/v2/manifest.csv. Lihat [metode](DETECTION_PIPELINE.md), [metrik](METRICS.md) dan [alur data](ARCHITECTURE.md).
 
-### 3. Metrik Evaluasi Konsistensi Spasial
-* **Intersection over Union (IoU):**
-  $$\text{IoU} = \frac{|A \cap B|}{|A \cup B|}$$
-* **Dice Similarity Coefficient:**
-  $$\text{Dice} = \frac{2 \times |A \cap B|}{|A| + |B|}$$
+### Pemeriksaan tambahan sebelum dan sesudah ekspor
 
----
+Notebook membaca data lokal secara bawaan. Untuk komputer baru, gunakan perintah unduhan di atas. Sebanyak 544 potongan 31 × 31 piksel disimpan dalam `data/raw/s2_sites`. Data dan hasil lokal tidak masuk Git. Analisis menghasilkan berkas berikut di `output/v2`.
 
-## Struktur Repositori
+| Berkas | Isi |
+|---|---|
+| sites_manifest.csv, sites_observations.csv | URL, SHA-256, rentang nilai dan mutu pengamatan Sentinel-2 per tanggal |
+| sites_2019.csv | ID Zenodo, label asli, pasangan tanggal pertama yang valid dan rentang perubahan NBR |
+| hansen_aoi_2001_2023.csv, hansen_sensitivity_aoi.csv | Seri seluruh AOI dan sensitivitas tutupan awal 10%, 30%, 50% |
+| {grid}/reference_sites_2019.csv, {grid}/reference_summary.csv | Titik, sel unik, kelas musiman dan MODIS tahunan, termasuk data hilang |
+| {grid}/hansen.csv, {grid}/hansen_sensitivity.csv | Luas kehilangan per zona, tahun dan ambang tutupan awal |
+| {grid}/sequence_2015_2016.csv | Kehilangan 2016 menurut deteksi musiman 2015 di lokasi sama, tanpa atribusi sebab |
 
-```text
-.
-├── README.md                 # Dokumentasi utama proyek dan identitas tim
-├── ARCHITECTURE.md           # Arsitektur sistem dan alur pemrosesan data raster
-├── DETECTION_PIPELINE.md     # Rincian transformasi citra mentah Landsat dan MODIS ke hasil deteksi
-├── METRICS.md                # Perumusan matematis PCD, formulasi metrik, dan perbandingan visual
-├── .gitignore                # Pengecualian berkas biner besar (.tif, .hdf, .nc)
-├── analisis_raster.py        # Skrip Python untuk evaluasi raster dan visualisasi
-├── index.html                # Antarmuka Web GIS interaktif (GitHub Pages)
-├── gee/                      # Skrip pemrosesan Google Earth Engine
-│   └── landsat_modis_fire_pipeline.js
-├── notebooks/                # Notebook Google Colab / Jupyter
-│   └── analisis_karhutla_pulang_pisau.ipynb
-├── output/                   # Grafik publikasi ilmiah dan ringkasan metrik CSV
-│   ├── peta_komparasi_4panel.png
-│   ├── distribusi_frekuensi_terbakar.png
-│   ├── tren_deforestasi_tahunan.png
-│   ├── pipeline_landsat_tahap_demi_tahap.png
-│   ├── pipeline_modis_dan_ablasi.png
-│   ├── perbandingan_metrik_landsat_modis.png
-│   ├── zoom_resolusi_landsat_vs_modis.png
-│   └── ringkasan_metrik_pcd.csv
-├── assets/                   # Aset visual pendukung Web GIS
-│   ├── css/style.css
-│   ├── js/app.js
-│   └── raster/               # Lapisan overlay transparan
-└── data/                     # Batas administratif GeoJSON dan runtun waktu JSON
-    ├── pulang_pisau.geojson
-    └── time_series.json
-```
+Sampel titik menggunakan ubin 49MGS, 49MHS, 49MHT dan 49MHU. Pilih piksel pusat SCL 4/5 dengan B8A, B11 dan B12 positif. NBR memakai B8A dan B12. Gunakan tanggal valid pertama dari 25 Juli atau 29 Agustus, lalu 23 Oktober atau 7 November 2019. Delapan ID yang dipilih dari perbedaan awal pada ambang 0,10 juga diuji dengan 5 Juli dan 27 November. Rentang seluruh pasangan bersifat eksploratif. Jangan mengubah label tahunan berdasarkan hasil tersebut.
 
----
-
-## Ringkasan Hasil Analisis Data Empiris (2000–2024)
-
-| Parameter Analisis | Nilai Kuantitatif | Keterangan / Implikasi Ilmiah |
-| :--- | :---: | :--- |
-| **Total Piksel Landsat Terbakar ($F \ge 1$)** | 30.064 piksel ($187.900,0\text{ ha}$) | Deteksi resolusi 30 m teragregasi 250 m (bebas badan air JRC/MNDWI) |
-| **Total Piksel MODIS Terbakar ($F \ge 1$)** | 134.155 piksel ($838.468,8\text{ ha}$) | Deteksi resolusi 500 m ter-resample 250 m (bebas badan air JRC) |
-| **Irisan Kesepakatan (*Mutual Agreement*)** | **21.683 piksel ($135.518,8\text{ ha}$)** | Kedua sensor secara konsisten mendeteksi kebakaran |
-| **Metrik IoU (Jaccard Index)** | **0,1521 (15,21%)** | Tingkat kesesuaian spasial kumulatif 25 tahun (`2000–2024`) |
-| **Dice Similarity Coefficient** | **0,2641 (26,41%)** | Ukuran kesamaan spasial antarsensor |
-| **Total Deforestasi Hansen GFC (2001–2023)** | 226.788 piksel ($1.417.425,0\text{ ha}$) | Total kehilangan tutupan kanopi pohon |
-| **Deforestasi di Zona Karhutla Berulang ($F \ge 2$)** | **73.953 piksel ($462.206,2\text{ ha}$)** | **32,61% deforestasi dipicu oleh kebakaran berulang** |
-
----
-
-## Panduan Eksekusi
-
-### 1. Menjalankan Skrip Python Lokal
-```powershell
-python analisis_raster.py
-```
-Hasil perhitungan dan gambar visualisasi akan diperbarui pada direktori `output/`.
-
-### 2. Menjalankan di Google Colab
-Buka berkas `notebooks/analisis_karhutla_pulang_pisau.ipynb` atau gunakan tautan Google Colab yang tersedia di bagian atas dokumen.
-
----
-
-## Rujukan Ilmiah Utama
-
-1. **Papilaya, F. S. (2020).** *Analisis Pola Spasial Kebakaran Lahan di Kabupaten Pulang Pisau Tahun 2001–2019*. Jurnal Tunas Geografi, 9(1), 1-10. DOI: [10.24114/tgeo.v9i1.17365](https://doi.org/10.24114/tgeo.v9i1.17365)
-2. **Vetrita, Y., & Cochrane, M. A. (2020).** *Fire Frequency and Related Land-Use and Land-Cover Changes in Indonesia’s Peatlands*. Remote Sensing, 12(1), 5. DOI: [10.3389/ffgc.2024.1221797](https://doi.org/10.3389/ffgc.2024.1221797)
-3. **MapBiomas Fire Indonesia (2024).** *Approach and Theoretical Basis Methodological Document (ATBD) - Collection 2*.
-4. **Giglio, L., dkk. (2018).** *Collection 6 MODIS Burned Area Product User's Guide (MCD64A1)*. NASA Land Processes Distributed Active Archive Center (LP DAAC).
-5. **Hansen, M. C., dkk. (2013).** *High-Resolution Global Maps of 21st-Century Forest Cover Change*. Science, 342(6160), 850-853.
+Kategori musiman 0 berarti keduanya negatif, 1 hanya Landsat, 2 hanya MODIS, 3 keduanya positif dan 255 tanpa pengamatan bersama. MODIS tahunan memakai 0, 1 atau 255 secara terpisah. Label titik tidak mewakili satu sel penuh. Untuk Hansen, gunakan ≥20 tahun valid bersama selama 2001–2023, F ≥ 2 dan datamask = 1. Luas kehilangan dihitung pada grid asli Hansen. Kolom share memakai total kehilangan domain dan rate memakai luas zona yang memenuhi syarat. Keduanya adalah proporsi 0–1.
