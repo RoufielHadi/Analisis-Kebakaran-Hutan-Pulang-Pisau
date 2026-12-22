@@ -78,3 +78,13 @@ Notebook membaca data lokal secara bawaan. Untuk komputer baru, gunakan perintah
 Sampel titik menggunakan ubin 49MGS, 49MHS, 49MHT dan 49MHU. Pilih piksel pusat SCL 4/5 dengan B8A, B11 dan B12 positif. NBR memakai B8A dan B12. Gunakan tanggal valid pertama dari 25 Juli atau 29 Agustus, lalu 23 Oktober atau 7 November 2019. Delapan ID yang dipilih dari perbedaan awal pada ambang 0,10 juga diuji dengan 5 Juli dan 27 November. Rentang seluruh pasangan bersifat eksploratif. Jangan mengubah label tahunan berdasarkan hasil tersebut.
 
 Kategori musiman 0 berarti keduanya negatif, 1 hanya Landsat, 2 hanya MODIS, 3 keduanya positif dan 255 tanpa pengamatan bersama. MODIS tahunan memakai 0, 1 atau 255 secara terpisah. Label titik tidak mewakili satu sel penuh. Untuk Hansen, gunakan ≥20 tahun valid bersama selama 2001–2023, F ≥ 2 dan datamask = 1. Luas kehilangan dihitung pada grid asli Hansen. Kolom share memakai total kehilangan domain dan rate memakai luas zona yang memenuhi syarat. Keduanya adalah proporsi 0–1.
+
+
+### Atlas tahunan
+
+Jalankan `python export_dashboard.py` setelah notebook analisis 2001–2024 selesai
+untuk memperbarui `data/dashboard.json` dan 24 PNG di `assets/annual/`.
+Atlas memakai kelas pada grid 250 m. PNG ditransformasikan ke Web Mercator
+dengan tetangga terdekat untuk tampilan Leaflet. Metrik tetap dihitung pada
+grid analisis. Titik referensi ditampilkan untuk 2019. Pada 2023, lapisan
+Landsat masih tersedia sementara perbandingan bersama dikecualikan.

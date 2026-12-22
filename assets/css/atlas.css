@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+:root { color: #222820; background: #f6f3e9; font: 16px/1.55 system-ui, sans-serif; }
+body { margin: 0; }
+a { color: #294f41; text-underline-offset: .22em; }
+[hidden] { display: none !important; }
+.masthead, main, footer { max-width: 1460px; margin: auto; padding-inline: clamp(18px, 4vw, 64px); }
+.masthead { padding-block: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid #bcb9a9; font-size: .85rem; }
+.intro { padding-block: 36px 30px; display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+h1, h2, .period { font-family: Georgia, serif; }
+h1 { margin: 0; font-size: clamp(3rem, 8vw, 7rem); line-height: .9; letter-spacing: -.055em; font-weight: 500; }
+h2 { font-weight: 500; font-size: 1.35rem; margin: 20px 0 5px; }
+p { margin: 8px 0; }
+.period { font-size: clamp(1.3rem, 3vw, 3rem); color: #516759; white-space: nowrap; }
+.study { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); border-block: 1px solid #aaa795; }
+.map-panel { min-width: 0; }
+#map { height: clamp(420px, 70vh, 750px); background: #dfe8dc; }
+.map-note { margin: 0; padding: 8px 12px; font-size: .78rem; }
+aside { padding: 20px; border-left: 1px solid #aaa795; }
+.controls { display: flex; gap: 6px; margin-block: 7px; }
+button, select { background: #fffdf5; color: inherit; border: 1px solid #797f6f; padding: 6px 10px; font: inherit; }
+select { flex: 1; }
+button:disabled { opacity: .4; }
+legend, #status, #reference, .legend { font-size: .86rem; }
+.legend { list-style: none; padding: 0; margin: 0; }
+.legend li { display: flex; align-items: baseline; gap: 8px; margin-block: 4px; }
+.legend i { background: var(--swatch); width: 12px; height: 12px; flex: 0 0 12px; }
+dl { margin: 12px 0 0; }
+dl div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #d8d3c4; padding: 5px 0; font-size: .84rem; }
+dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.summary { margin-block: 28px; }
+.table-wrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+td, th { padding: 8px 12px; text-align: right; border-bottom: 1px solid #bbb8a7; }
+td:first-child, th:first-child { text-align: left; }
+footer { padding-block: 18px; border-top: 1px solid #bbb8a7; font-size: .85rem; }
+@media (max-width: 760px) {
+  .study { grid-template-columns: 1fr; }
+  aside { border-left: 0; border-top: 1px solid #aaa795; padding-inline: 0; }
+  .period { display: none; }
+}
