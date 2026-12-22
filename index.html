@@ -111,7 +111,23 @@
         </table>
       </section>
 
-      <!-- Bagian 3: penjelajah tahun penting dan grafik deret waktu tahunan -->
+      <section class="panel-section" aria-labelledby="groundtruth-heading">
+        <h2 class="section-title" id="groundtruth-heading">3. Pemeriksaan Referensi Sentinel-2 (2019)</h2>
+        <p>30 titik berlabel dari peta Sentinel-2 Indonesia 2019. Ini pemeriksaan titik terpilih, bukan sampel acak atau validasi lapangan representatif. Kategori musiman memakai pengamatan Juli–November pada grid 250 m.</p>
+        <table class="metrics-table" aria-label="Ringkasan pemeriksaan titik referensi Sentinel-2">
+          <thead><tr><th>Kategori hasil</th><th class="num-col">Titik</th><th>Kesesuaian label Sentinel-2</th></tr></thead>
+          <tbody>
+            <tr><td>Keduanya negatif</td><td class="num-col">8</td><td class="note-col">4 berlabel terbakar; 4 tidak terbakar</td></tr>
+            <tr><td>MODIS saja positif</td><td class="num-col">17</td><td class="note-col">15 berlabel terbakar; 2 tidak terbakar</td></tr>
+            <tr><td>Landsat dan MODIS positif</td><td class="num-col">1</td><td class="note-col">1 berlabel terbakar</td></tr>
+            <tr><td>Tidak ada pengamatan bersama</td><td class="num-col">4</td><td class="note-col">Tidak dinilai sebagai positif atau negatif</td></tr>
+            <tr><td>Landsat saja positif</td><td class="num-col">0</td><td class="note-col">Kategori tidak muncul pada 30 titik</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Batas interpretasi.</strong> Label berasal dari peta referensi tahunan Sentinel-2 dan tanggal pembanding tidak selalu berimpit. Ringkasan ini tidak dapat dipakai sebagai estimasi akurasi tingkat kabupaten.</p>
+      </section>
+
+      <!-- Bagian 4: penjelajah tahun penting dan grafik deret waktu tahunan -->
       <section class="panel-section">
         <div class="section-header-flex">
           <h2 class="section-title">3. Dinamika Tahunan (2001–2024)</h2>
