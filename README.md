@@ -22,7 +22,18 @@
 
 Analisis menggunakan batas administratif [OpenStreetMap, relasi 16179714](https://www.openstreetmap.org/relation/16179714) © OpenStreetMap contributors, ODbL. Tidak ada stratifikasi gambut. Batas lokal seluas 971.458 ha dibandingkan dengan [BPS Kalimantan Tengah tahun 2022](https://kalteng.bps.go.id/id/statistics-table/3/VUZwV01tSlpPVlpsWlRKbmMxcFhhSGhEVjFoUFFUMDkjMw%3D%3D/total-area-and-number-of-islands-by-regency-municipality-in-kalimantan-tengah-province--2022.html?year=2022) sebesar 965.090 ha. Tahun ekstraksi OSM belum tercatat.
 
-**Status:** hasil analisis revisi disimpan di output/v2 setelah validasi MODIS. Web GIS, data/time_series.json, gambar dan CSV lama dalam output adalah arsip eksperimen terdahulu. Raster lama terpotong di utara, kehilangan kode NoData dan memakai periode tidak sebanding. Jangan gunakan untuk kesimpulan versi ini.
+**Status analisis.** Atlas tahunan memakai `data/dashboard.json` dan hasil `output/v2`. Arsip `data/time_series.json` dan raster tahap awal tidak digunakan untuk naskah revisi. Dalam paket replikasi tersedia 287 dari 288 bulan MODIS. September 2023 tidak tersedia sehingga perbandingan 2023 tidak diberi skor. Titik interpretasi Sentinel-2 hanya tersedia untuk 2019.
+
+### Replikasi dari paket data
+
+Setelah mengekstrak paket replikasi Pulang Pisau, jalankan perintah berikut **di direktori hasil ekstraksi**. Repositori Git tidak memuat raster besar atau checksum paket.
+
+```sh
+python -m pip install -r requirements-tested.txt
+python replay_zenodo.py
+```
+
+Skrip memeriksa SHA-256, menghitung ulang dua grid dan membandingkan 17 tabel dengan hasil acuan. Empat gambar dibuat ulang dalam `reproduced/jiki/`. Ekspor GEE baru tidak diperlukan untuk jalur ini. Lihat [sumber dan ketentuan penggunaan](SOURCES.md). Langkah berikut digunakan bila ingin memulai dari data penyedia.
 
 ### Menjalankan dari direktori repositori
 
@@ -41,7 +52,7 @@ python siapkan_gee.py
    - Pembaca Landsat memilih PP_LS 36 band, lalu PP 44 band, lalu empat file tahunan PP_LS1. Untuk memulai dari nol, isi NATIVE_YEARS dan YEARS_250 dengan seluruh tahun 2001–2024 serta gunakan semua blok MODIS.
 3. Jalankan `python modis_pc.py --download` untuk mengambil MCD64A1.061 langsung dari [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/dataset/modis-64A1-061). Ekspor GEE bulanan tetap diperlukan sebagai pembanding positif dan acuan grid karena tidak memuat nol darat valid. Siapkan keenam blok PP_RAW_MODIS dan jangan gunakan v4 untuk langkah ini. Unduhan menyimpan dua potongan tiap bulan di data/raw/mcd64_pc tanpa token. Untuk memeriksa ulang cache lokal jalankan `python modis_pc.py`. Enam blok PP_PC_MODIS yang lolos pemeriksaan diprioritaskan bersama-sama sehingga data dari sumber berbeda tidak bercampur.
 4. Jalankan `python analisis_raster.py` atau gunakan Run All pada [notebook](notebooks/analisis_karhutla_pulang_pisau.ipynb). Audit Sentinel-2 dan Hansen tetap bisa berjalan sebelum ekspor lengkap. Untuk penggabungan saja jalankan `python gabung_gee.py`. Hasil gabungan 44 band per empat tahun dan merge_audit.csv disimpan di `data/gee/merged`. Kolom common menghitung piksel valid bersama sebelum masker pusat sel. Analisis lengkap per grid membutuhkan enam blok dan disimpan di output/v2/native dan output/v2/250. Jalankan ulang setelah menambahkan berkas.
-5. Jalankan `python ringkasan.py` untuk memeriksa konsistensi hasil, membuat grafik dan menghasilkan ringkasan kedua grid. Notebook menjalankan langkah yang sama.
+5. Jalankan `python ringkasan.py` untuk memeriksa konsistensi hasil, membuat grafik dan menghasilkan ringkasan kedua grid. Notebook menjalankan langkah yang sama. Jalankan `python analisis_pendukung.py` untuk grafik naskah dan perbandingan jendela waktu.
 6. Untuk pemeriksaan eksploratif arsip lokal saja, `python referensi.py --archive` memerlukan dua berkas Dataset/{Landsat,MODIS}_Tahap4_Stack_Biner_2001_2024.tif. Tahap ini opsional.
 
 ### Periode sementara 2001–2020
@@ -77,7 +88,7 @@ Notebook membaca data lokal secara bawaan. Untuk komputer baru, gunakan perintah
 
 Sampel titik menggunakan ubin 49MGS, 49MHS, 49MHT dan 49MHU. Pilih piksel pusat SCL 4/5 dengan B8A, B11 dan B12 positif. NBR memakai B8A dan B12. Gunakan tanggal valid pertama dari 25 Juli atau 29 Agustus, lalu 23 Oktober atau 7 November 2019. Delapan ID yang dipilih dari perbedaan awal pada ambang 0,10 juga diuji dengan 5 Juli dan 27 November. Rentang seluruh pasangan bersifat eksploratif. Jangan mengubah label tahunan berdasarkan hasil tersebut.
 
-Kategori musiman 0 berarti keduanya negatif, 1 hanya Landsat, 2 hanya MODIS, 3 keduanya positif dan 255 tanpa pengamatan bersama. MODIS tahunan memakai 0, 1 atau 255 secara terpisah. Label titik tidak mewakili satu sel penuh. Untuk Hansen, gunakan ≥20 tahun valid bersama selama 2001–2023, F ≥ 2 dan datamask = 1. Luas kehilangan dihitung pada grid asli Hansen. Kolom share memakai total kehilangan domain dan rate memakai luas zona yang memenuhi syarat. Keduanya adalah proporsi 0–1.
+Kategori musiman 0 berarti keduanya negatif, 1 hanya Landsat, 2 hanya MODIS, 3 keduanya positif dan 255 tanpa pengamatan bersama. MODIS tahunan memakai 0, 1 atau 255 secara terpisah. Label titik tidak mewakili satu sel penuh. Untuk Hansen, gunakan ≥20 tahun valid bersama selama 2001–2022 untuk hasil revisi, F ≥ 2 dan datamask = 1. Luas kehilangan dihitung pada grid asli Hansen. Kolom share memakai total kehilangan domain dan rate memakai luas zona yang memenuhi syarat. Keduanya adalah proporsi 0–1.
 
 
 ### Atlas tahunan
