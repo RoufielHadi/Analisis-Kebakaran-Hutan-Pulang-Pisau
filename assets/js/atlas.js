@@ -49,13 +49,41 @@ async function init() {
     return marker.bindPopup(popup);
   }));
   let overlay;
+  const opacity = document.getElementById('opacity');
+  opacity.addEventListener('input', () => overlay.setOpacity(opacity.value / 100));
+  function selectYear(year) {
+    ui.year.value = year;
+    render();
+  }
+  document.getElementById('open-sites').addEventListener('click', () => {
+    ui['show-reference'].checked = true;
+    selectYear(data.reference.year);
+    map.fitBounds(data.bounds);
+    document.querySelector('.study').scrollIntoView({block: 'start'});
+  });
+  const bars = data.timeline.map(row => {
+    const button = document.createElement('button');
+    const score = row.iou === null ? 'tidak tersedia' : decimal.format(row.iou);
+    button.title = row.year + ' · IoU ' + score;
+    button.setAttribute('aria-label', button.title);
+    const bar = document.createElement('span');
+    bar.style.height = Math.max(2, row.iou * 300) + 'px';
+    if (row.iou === null) {
+      bar.className = 'gap';
+      bar.textContent = '×';
+    }
+    button.append(bar, String(row.year).slice(-2));
+    button.addEventListener('click', () => selectYear(row.year));
+    document.getElementById('years').append(button);
+    return button;
+  });
   function render() {
     const index = ui.year.selectedIndex;
     const row = data.timeline[index];
     const showPoints = row.year === data.reference.year;
     if (overlay) map.removeLayer(overlay);
     const image = L.imageOverlay('assets/annual/' + row.year + '.png', data.bounds, {
-      alt: 'Peta deteksi kebakaran ' + row.year, opacity: .92
+      alt: 'Peta deteksi kebakaran ' + row.year, opacity: opacity.value / 100
     }).on('error', () => {
       if (overlay === image) ui.status.textContent = 'Peta tahun ini gagal dimuat.';
     }).addTo(map);
@@ -65,6 +93,10 @@ async function init() {
     ui.status.textContent = row.valid === 0
       ? 'September 2023 MODIS hilang. Peta menampilkan deteksi Landsat yang tersedia dan metrik bersama dikosongkan.'
       : 'Luas positif dihitung pada sel yang teramati oleh kedua sensor.';
+    document.getElementById('map-year').textContent = 'Juli – November ' + row.year;
+    document.getElementById('selected-score').textContent = row.year + '   /   ' +
+      (row.iou === null ? 'Tanpa data bersama' : decimal.format(row.iou));
+    bars.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
     addMetrics(row);
     ui['reference-control'].hidden = !showPoints;
     map.removeLayer(points);
@@ -74,7 +106,7 @@ async function init() {
       : 'Label referensi lokal belum tersedia untuk tahun ini. Pilih 2019 untuk melihat titik.';
   }
   ui.year.replaceChildren(...data.timeline.map(row => new Option(row.year, row.year)));
-  ui.year.value = data.timeline.at(-1).year;
+  ui.year.value = data.reference.year;
   ui.year.addEventListener('change', render);
   ui.prev.addEventListener('click', () => { ui.year.selectedIndex--; render(); });
   ui.next.addEventListener('click', () => { ui.year.selectedIndex++; render(); });

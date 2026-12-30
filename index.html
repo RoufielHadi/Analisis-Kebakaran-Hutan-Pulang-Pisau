@@ -11,17 +11,21 @@
 </head>
 <body>
 <header class="masthead">
-  <span>Atlas penelitian / Kalimantan Tengah</span>
+  <span>PULANG PISAU &nbsp; / &nbsp; KALIMANTAN TENGAH</span>
   <a href="https://github.com/RoufielHadi/Analisis-Kebakaran-Hutan-Pulang-Pisau">Kode &amp; metode ↗</a>
 </header>
 <main>
   <header class="intro"><div>
-    <h1>Kebakaran di<br>Pulang Pisau</h1>
+    <h1>Jejak kebakaran</h1>
     <p>Deteksi Landsat dan MODIS pada grid 250 m · Juli–November 2001–2024</p>
-  </div><span class="period">2001—2024</span></header>
+  </div><button id="open-sites">Lihat 30 titik acuan 2019 ↗</button></header>
   <section class="study" aria-label="Penjelajah peta tahunan">
     <div class="map-panel">
+      <div class="map-tools"><strong id="map-year"></strong><label>Opasitas <input type="range" id="opacity" min="0" max="100" value="92"></label></div>
       <div id="map" aria-label="Peta interaktif hasil deteksi"></div>
+      <section class="timeline"><div><b>IoU tahunan</b><span id="selected-score"></span></div>
+      <div id="years" aria-label="Pilih tahun dari grafik IoU"></div>
+      <small>Garis mendatar menunjukkan IoU nol. Tanda × menunjukkan data kosong.</small></section>
       <p class="map-note">Batas studi dari OpenStreetMap. Warna hanya menandai sel dengan deteksi positif.</p>
     </div>
     <aside>
@@ -51,6 +55,6 @@
       <tbody id="summary"></tbody></table></div>
   </section>
 </main>
-<footer>Pengolahan Citra Digital · Politeknik Negeri Bandung</footer>
+<footer>Roufiel Hadi &amp; Amalia Khoerina · Pengolahan Citra Digital · Politeknik Negeri Bandung</footer>
 </body>
 </html>
